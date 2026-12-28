@@ -2,183 +2,668 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: AppStore
+    @State private var selectedCategory = "自选"
+    @State private var selectedFeed = "活动"
+
+    private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
+    private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
+    private let tileSymbols = ["BTC", "NVDA", "ANT", "XAU"]
+    private let watchCryptoSymbols = ["BTC", "XRP", "SOL", "USDGO"]
+    private let watchStockSymbols = ["QQQ", "MU", "NVDA", "ANT"]
+    private let quickEntries: [(String, String)] = [
+        ("理财狂欢季", "chart.line.uptrend.xyaxis"),
+        ("福利中心", "gift.fill"),
+        ("卡券中心", "ticket.fill"),
+        ("C2C买币", "person.2.fill"),
+        ("合约活动", "doc.text.fill"),
+        ("更多", "square.grid.2x2.fill")
+    ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
                 topBar
-                balanceSection
-                quickActions
-                statCards
-                tokensSection
+                valuationBlock
+                promoBox
+                quickEntriesRow
+                tileGrid
+                adBanner
+                categoryTabs
+                categoryContent
             }
-            .padding(.horizontal, 16)
             .padding(.top, 6)
-            .padding(.bottom, 110)
+            .padding(.bottom, 100)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.bg)
     }
+
+    // MARK: - Top bar
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            Circle()
-                .fill(Theme.accent.opacity(0.2))
-                .frame(width: 36, height: 36)
-                .overlay(
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 16))
-                        .foregroundStyle(Theme.accent)
-                )
+            BitgetLogoMark(size: 26)
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                Text("Search")
-                Spacer()
-                Image(systemName: "qrcode.viewfinder")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.sub)
+                Text(store.data.searchHint)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Theme.muted)
+                Spacer(minLength: 0)
             }
-            .font(.system(size: 15))
-            .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 12)
-            .frame(height: 40)
-            .background(Theme.field, in: Capsule())
-            Image(systemName: "globe")
-                .font(.system(size: 22))
-                .foregroundStyle(Theme.textPrimary)
+            .frame(height: 32)
+            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            HStack(spacing: 5) {
+                Image(systemName: "building.columns.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("美股")
+                    .font(.system(size: 14, weight: .semibold))
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(Theme.tile, in: Capsule())
+
+            Image(systemName: "bell.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(Theme.text)
+                .overlay(alignment: .topTrailing) {
+                    Circle()
+                        .fill(Theme.brand)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 1, y: -1)
+                }
         }
+        .padding(.horizontal, 16)
     }
 
-    private var balanceSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Text(store.data.walletName)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.textSecondary)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                Image(systemName: "doc.on.doc")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+    // MARK: - Valuation
+
+    private var valuationBlock: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text("总资产估值")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.sub)
+                    Image(systemName: "eye")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.sub)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(Fmt.grouped(store.data.totalValuationBTC, digits: 5))
+                        .font(.system(size: 36, weight: .bold))
+                        .foregroundStyle(Theme.text)
+                        .minimumScaleFactor(0.55)
+                        .lineLimit(1)
+                    Text("BTC")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                    Image(systemName: "arrowtriangle.down.fill")
+                        .font(.system(size: 7))
+                        .foregroundStyle(Theme.text)
+                }
+                Text("≈ \(Fmt.grouped(store.data.totalValuationCNY)) CNY")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.sub)
             }
-            Text(Fmt.usdt(store.data.totalAssetsUSDT))
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(Theme.textPrimary)
-            HStack(spacing: 6) {
-                Text(Fmt.pnl(store.data.todayPnL))
-                Text("Today's PnL")
-                    .foregroundStyle(Theme.textSecondary)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9))
+            Spacer(minLength: 6)
+            Button {
+            } label: {
+                Text("充值/C2C")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 86, height: 32)
+                    .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 22)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 24)
+    }
+
+    // MARK: - Promo
+
+    private var promoBox: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 0) {
+                Text("首次充值 ≥ ").foregroundStyle(Theme.text)
+                Text("200").foregroundStyle(Theme.brand)
+                Text(" USDT 可得").foregroundStyle(Theme.text)
+                Text("300").foregroundStyle(Theme.brand)
+                Text("福利金").foregroundStyle(Theme.text)
             }
             .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Theme.up)
-        }
-    }
-
-    private var quickActions: some View {
-        HStack(spacing: 10) {
-            quickAction(title: "Send", icon: "arrow.up.right")
-            quickAction(title: "Receive", icon: "arrow.down.left")
-            quickAction(title: "History", icon: "clock.arrow.circlepath")
-            quickAction(title: "More", icon: "ellipsis")
-        }
-    }
-
-    private func quickAction(title: String, icon: String) -> some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(Theme.textPrimary)
-                .frame(width: 24, height: 24)
-                .overlay(
-                    Image(systemName: icon)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
-                )
-            Text(title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Theme.textPrimary)
-        }
-        .padding(.horizontal, 10)
-        .frame(height: 42)
-        .background(Theme.card, in: Capsule())
-    }
-
-    private var statCards: some View {
-        HStack(spacing: 10) {
-            statCard(title: "Card", value: Fmt.usdt(store.data.cardBalance), icon: "creditcard.fill")
-            statCard(title: "Rewards", value: Fmt.usdt(store.data.rewardsBalance), icon: "gift.fill")
-        }
-    }
-
-    private func statCard(title: String, value: String, icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 26) {
-            Image(systemName: icon)
-                .font(.system(size: 16))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 34, height: 34)
-                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
-                Text(value)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Text(store.data.promoCountdownText)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.sub)
+                .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 12)
+        .frame(height: 50)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color(hex: 0xECECEC), lineWidth: 1)
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 18)
     }
 
-    private var tokensSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Tokens")
-                    .font(.system(size: 15))
-                    .foregroundStyle(Theme.textSecondary)
-                Text(Fmt.usdt(store.data.totalAssetsUSDT))
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                Spacer()
-                Image(systemName: "slider.horizontal.3")
-                    .foregroundStyle(Theme.textPrimary)
-            }
-            .padding(.bottom, 6)
+    // MARK: - Quick entries
 
-            ForEach(store.data.tokens) { token in
-                HStack(spacing: 12) {
-                    Circle()
-                        .fill(Theme.accent.opacity(0.18))
-                        .frame(width: 38, height: 38)
-                        .overlay(
-                            Text(String(token.symbol.prefix(1)))
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(Theme.textPrimary)
-                        )
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(token.symbol)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Theme.textPrimary)
-                        HStack(spacing: 6) {
-                            Text(Fmt.usdt(token.priceUSDT))
-                            Text(Fmt.percent(token.change24h))
-                                .foregroundStyle(token.change24h >= 0 ? Theme.up : Theme.down)
-                        }
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.textSecondary)
+    private var quickEntriesRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 17) {
+                ForEach(quickEntries.indices, id: \.self) { index in
+                    let item = quickEntries[index]
+                    VStack(spacing: 7) {
+                        Image(systemName: item.1)
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .frame(height: 24)
+                        Text(item.0)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.text)
+                            .fixedSize()
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(Fmt.amount(token.amount))
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Theme.textPrimary)
-                        Text(Fmt.usdt(token.valueUSDT))
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.textSecondary)
-                    }
+                    .frame(width: 48)
                 }
-                .padding(.vertical, 8)
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.top, 26)
+    }
+
+    // MARK: - Tiles
+
+    private var tileGrid: some View {
+        LazyVGrid(
+            columns: [
+                GridItem(.flexible(), spacing: 10),
+                GridItem(.flexible(), spacing: 10)
+            ],
+            spacing: 10
+        ) {
+            ForEach(tileSymbols, id: \.self) { symbol in
+                if let asset = store.data.asset(symbol) {
+                    HomeTileView(asset: asset)
+                }
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 28)
+    }
+
+    // MARK: - Ad banner
+
+    private var adBanner: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Theme.tile)
+                Image(systemName: "building.columns.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [Color(hex: 0xC9CDD3), Color(hex: 0x7C828B)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+            }
+            .frame(width: 46, height: 46)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text("交易在Bitget, 资产在托管商")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.sub)
+                Text("免开户资金托管正式上线")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing) {
+                Text("1/8")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.sub)
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 64)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(Theme.line, lineWidth: 1)
+                )
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 26)
+    }
+
+    // MARK: - Category tabs
+
+    private var categoryTabs: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .bottom, spacing: 22) {
+                ForEach(categories, id: \.self) { cat in
+                    Button {
+                        selectedCategory = cat
+                    } label: {
+                        VStack(spacing: 6) {
+                            HStack(spacing: 2) {
+                                Text(cat)
+                                    .font(.system(size: 17, weight: selectedCategory == cat ? .bold : .regular))
+                                    .foregroundStyle(selectedCategory == cat ? Theme.text : Theme.sub)
+                                if cat == "股票" {
+                                    Circle()
+                                        .fill(Theme.brand)
+                                        .frame(width: 4, height: 4)
+                                        .offset(y: -7)
+                                }
+                            }
+                            Rectangle()
+                                .fill(selectedCategory == cat ? Theme.text : Color.clear)
+                                .frame(width: 18, height: 2.5)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.top, 26)
+    }
+
+    // MARK: - Category content
+
+    @ViewBuilder
+    private var categoryContent: some View {
+        switch selectedCategory {
+        case "自选":
+            watchlistSection
+        case "现货":
+            simpleList(kind: "crypto", title: "加密货币 · 现货")
+        case "合约":
+            simpleList(kind: "crypto", title: "加密货币 · 合约")
+        case "股票":
+            simpleList(kinds: ["stock", "etf"], title: "股票")
+        case "大宗商品":
+            simpleList(kinds: ["metal", "related"], title: "大宗商品")
+        case "指数":
+            simpleList(kind: "index", title: "指数")
+        default:
+            simpleList(kind: "fx", title: "外汇")
+        }
+    }
+
+    private var watchlistSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sectionHeader("加密货币", trailing: "最热门")
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: 10),
+                    GridItem(.flexible(), spacing: 10)
+                ],
+                spacing: 10
+            ) {
+                ForEach(watchAssets(watchCryptoSymbols)) { asset in
+                    WatchCryptoCard(asset: asset) { toggleFavorite(asset.symbol) }
+                }
+            }
+            .padding(.top, 10)
+
+            sectionHeader("股票", trailing: "最热门")
+                .padding(.top, 20)
+
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: 10),
+                    GridItem(.flexible(), spacing: 10)
+                ],
+                spacing: 10
+            ) {
+                ForEach(watchAssets(watchStockSymbols)) { asset in
+                    WatchStockCard(asset: asset) { toggleFavorite(asset.symbol) }
+                }
+            }
+            .padding(.top, 10)
+
+            Button {
+            } label: {
+                Text("加入自选")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 38)
+                    .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 16)
+
+            Button {
+            } label: {
+                Text("自主添加")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 38)
+                    .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 8)
+
+            feedTabBar
+                .padding(.top, 22)
+
+            VStack(spacing: 10) {
+                FeedPromoCard(
+                    icon: "gift.fill",
+                    title: "您有福利金奖励还未领取，可以直接兑换 USDT>>",
+                    chip: "福利中心"
+                )
+                FeedPromoCard(
+                    icon: "cpu",
+                    title: "AI Playbook：入金享100%大额券返现",
+                    chip: "点击领10,000U大额券"
+                )
+                FeedPromoCard(
+                    icon: "dollarsign.circle.fill",
+                    title: "美债增强套利产品 8%-15% APR",
+                    chip: "5万起投 | 美债打底 | 坐享机构级稳健理财"
+                )
+            }
+            .padding(.top, 12)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+    }
+
+    private var feedTabBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 18) {
+                ForEach(feedTabs, id: \.self) { tab in
+                    Button {
+                        selectedFeed = tab
+                    } label: {
+                        VStack(spacing: 5) {
+                            Text(tab)
+                                .font(.system(size: 15, weight: selectedFeed == tab ? .bold : .regular))
+                                .foregroundStyle(selectedFeed == tab ? Theme.text : Theme.sub)
+                            Rectangle()
+                                .fill(selectedFeed == tab ? Theme.text : Color.clear)
+                                .frame(width: 16, height: 2.5)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func sectionHeader(_ title: String, trailing: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Theme.text)
+            Spacer()
+            HStack(spacing: 4) {
+                Text(trailing)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.sub)
+                Image(systemName: "arrow.left.arrow.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.sub)
+            }
+        }
+    }
+
+    private func simpleList(kind: String? = nil, kinds: [String]? = nil, title: String) -> some View {
+        let list = store.data.assets.filter { a in
+            if let k = kind { return a.kind == k }
+            if let ks = kinds { return ks.contains(a.kind) }
+            return false
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Theme.text)
+            VStack(spacing: 0) {
+                ForEach(list) { asset in
+                    HStack(spacing: 10) {
+                        CoinIcon(symbol: asset.symbol, size: 28)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(asset.kind == "crypto" ? "\(asset.symbol)/USDT" : asset.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .lineLimit(1)
+                            Text(asset.kindLabel)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.sub)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 1) {
+                            Text(Fmt.price(asset.price, maxDigits: 4))
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                            Text(Fmt.percent(asset.change))
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+            .padding(.horizontal, 12)
+            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+    }
+
+    private func watchAssets(_ symbols: [String]) -> [DemoAsset] {
+        symbols.compactMap { store.data.asset($0) }
+    }
+
+    private func toggleFavorite(_ symbol: String) {
+        if let idx = store.data.assets.firstIndex(where: { $0.symbol == symbol }) {
+            store.data.assets[idx].favorite.toggle()
+        }
+    }
+}
+
+// MARK: - Home subviews
+
+struct HomeTileView: View {
+    let asset: DemoAsset
+
+    private var title: String {
+        asset.kind == "crypto" ? asset.symbol : asset.name
+    }
+
+    private var priceText: String {
+        Fmt.grouped(asset.price, digits: asset.price >= 10000 ? 1 : 2)
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                    Text(asset.kindLabel)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(priceText)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .minimumScaleFactor(0.8)
+                        .lineLimit(1)
+                    Text(Fmt.percent(asset.change))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+                }
+            }
+            Spacer(minLength: 0)
+            Sparkline(
+                values: sparkSeries(seed: asset.symbol, up: asset.change >= 0),
+                color: asset.change >= 0 ? Theme.up : Theme.down,
+                lineWidth: 1.4
+            )
+            .frame(width: 42, height: 20)
+            .padding(.top, 4)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 72)
+        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+struct WatchCryptoCard: View {
+    let asset: DemoAsset
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 1) {
+                    Text(asset.symbol)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                    Text("/USDT")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                }
+                Text(Fmt.percent(asset.change))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+            }
+            Spacer(minLength: 2)
+            Button(action: onToggle) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(asset.favorite ? Theme.blackButton : Color.clear)
+                    if asset.favorite {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                    } else {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .stroke(Theme.muted, lineWidth: 1.2)
+                    }
+                }
+                .frame(width: 18, height: 18)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 52)
+        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+struct WatchStockCard: View {
+    let asset: DemoAsset
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(asset.name)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                Text(asset.symbol)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.sub)
+                Text(Fmt.percent(asset.change))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+            }
+            Spacer(minLength: 2)
+            Button(action: onToggle) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(asset.favorite ? Theme.blackButton : Color.clear)
+                    if asset.favorite {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                    } else {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .stroke(Theme.muted, lineWidth: 1.2)
+                    }
+                }
+                .frame(width: 18, height: 18)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 66)
+        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+struct FeedPromoCard: View {
+    let icon: String
+    let title: String
+    let chip: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Theme.tile)
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+            }
+            .frame(width: 38, height: 38)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineSpacing(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(chip)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.up)
+                    .padding(.horizontal, 6)
+                    .frame(height: 20)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .stroke(Theme.up.opacity(0.7), lineWidth: 0.8)
+                    )
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Theme.line, lineWidth: 1)
+                )
+        )
     }
 }

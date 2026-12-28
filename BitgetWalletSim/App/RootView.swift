@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Identifiable {
-    case home, market, swap, discover, profile
+    case home, market, trade, tradFi, assets
 
     var id: String { rawValue }
 
@@ -9,9 +9,9 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "首页"
         case .market: return "行情"
-        case .swap: return "兑换"
-        case .discover: return "发现"
-        case .profile: return "我的"
+        case .trade: return "交易"
+        case .tradFi: return "TradFi"
+        case .assets: return "资产"
         }
     }
 
@@ -19,15 +19,17 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "house.fill"
         case .market: return "chart.line.uptrend.xyaxis"
-        case .swap: return "arrow.left.arrow.right"
-        case .discover: return "safari.fill"
-        case .profile: return "person.fill"
+        case .trade: return "arrow.left.arrow.right"
+        case .tradFi: return "square.stack.3d.up.fill"
+        case .assets: return "wallet.pass.fill"
         }
     }
 }
 
 struct RootView: View {
+    @EnvironmentObject private var store: AppStore
     @State private var selection: AppTab = .home
+    @State private var showConsole = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -35,16 +37,32 @@ struct RootView: View {
                 switch selection {
                 case .home: HomeView()
                 case .market: MarketView()
-                case .swap: SwapView()
-                case .discover: DiscoverView()
-                case .profile: ProfileView()
+                case .trade: TradeView()
+                case .tradFi: TradFiView()
+                case .assets: AssetsView(onOpenConsole: { showConsole = true })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             SimTabBar(selection: $selection)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.bg.ignoresSafeArea())
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                showConsole = true
+            } label: {
+                MascotBadge(size: 26)
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 5)
+            .padding(.bottom, 98)
+        }
+        .sheet(isPresented: $showConsole) {
+            NavigationStack {
+                DemoDataConsoleView()
+                    .environmentObject(store)
+            }
+        }
     }
 }
 
@@ -57,26 +75,27 @@ struct SimTabBar: View {
                 Button {
                     selection = tab
                 } label: {
-                    VStack(spacing: 4) {
+                    VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.system(size: 18, weight: .bold))
+                            .frame(height: 20)
                         Text(tab.title)
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.system(size: 10, weight: selection == tab ? .semibold : .regular))
                     }
-                    .foregroundStyle(selection == tab ? Theme.textPrimary : Theme.textSecondary)
+                    .foregroundStyle(selection == tab ? Theme.text : Theme.tabInactive)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
+                    .frame(height: 52)
                 }
                 .buttonStyle(.plain)
             }
         }
+        .padding(.horizontal, 8)
         .background(
-            Theme.card
-                .overlay(alignment: .top) {
-                    Rectangle().fill(Theme.divider).frame(height: 0.5)
-                }
-                .ignoresSafeArea(edges: .bottom)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 4)
         )
+        .padding(.horizontal, 14)
+        .padding(.bottom, 2)
     }
 }

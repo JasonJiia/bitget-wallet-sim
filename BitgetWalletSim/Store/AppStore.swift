@@ -65,11 +65,12 @@ final class AppStore: ObservableObject {
         guard priceTickEnabled else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             guard let self else { return }
-            for index in self.data.tokens.indices {
+            for index in self.data.assets.indices {
                 let drift = Double.random(in: -0.0015...0.0015)
-                let price = self.data.tokens[index].priceUSDT
-                self.data.tokens[index].priceUSDT = max(price * (1 + drift), 0.00000001)
+                let price = self.data.assets[index].price
+                self.data.assets[index].price = max(price * (1 + drift), 0.00000001)
             }
+            self.data.contractPrice = max(self.data.contractPrice * (1 + Double.random(in: -0.0008...0.0008)), 0.01)
         }
     }
 }

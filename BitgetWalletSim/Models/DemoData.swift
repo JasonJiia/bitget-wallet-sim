@@ -1,14 +1,44 @@
 import Foundation
 
-struct TokenHolding: Identifiable, Codable, Equatable {
+struct DemoAsset: Identifiable, Codable, Equatable {
     var id: UUID = UUID()
     var symbol: String
     var name: String
+    var kind: String
+    var kindLabel: String
     var amount: Double
-    var priceUSDT: Double
-    var change24h: Double
+    var price: Double
+    var change: Double
+    var favorite: Bool
+    var tags: [String]
+    var note: String
+    var unit: String
 
-    var valueUSDT: Double { amount * priceUSDT }
+    init(
+        symbol: String,
+        name: String,
+        kind: String,
+        kindLabel: String,
+        amount: Double = 0,
+        price: Double,
+        change: Double,
+        favorite: Bool = false,
+        tags: [String] = [],
+        note: String = "",
+        unit: String = "USDT"
+    ) {
+        self.symbol = symbol
+        self.name = name
+        self.kind = kind
+        self.kindLabel = kindLabel
+        self.amount = amount
+        self.price = price
+        self.change = change
+        self.favorite = favorite
+        self.tags = tags
+        self.note = note
+        self.unit = unit
+    }
 }
 
 struct DemoTransaction: Identifiable, Codable, Equatable {
@@ -17,39 +47,127 @@ struct DemoTransaction: Identifiable, Codable, Equatable {
     var detail: String
     var amountUSDT: Double
     var dateText: String
+
+    init(title: String, detail: String, amountUSDT: Double, dateText: String) {
+        self.title = title
+        self.detail = detail
+        self.amountUSDT = amountUSDT
+        self.dateText = dateText
+    }
 }
 
-/// All editable simulator data. Everything is denominated in USDT.
+/// All editable simulator data. Values are USDT-denominated unless stated otherwise.
 struct DemoData: Codable, Equatable {
-    var walletName: String
-    var walletAddress: String
-    var todayPnL: Double
-    var cardBalance: Double
-    var rewardsBalance: Double
-    var tokens: [TokenHolding]
+    // Account summary
+    var totalValuationUSDT: Double
+    var cnyRate: Double
+    var tradingAccountUSDT: Double
+    var earnAccountUSDT: Double
+    var todayPnLUSDT: Double
+
+    // Contract trade page
+    var contractSymbol: String
+    var contractPrice: Double
+    var contractChange: Double
+    var contractLeverage: Int
+    var fundingRateText: String
+    var fundingCountdownText: String
+
+    // Texts
+    var promoCountdownText: String
+    var searchHint: String
+    var marketBriefDate: String
+    var marketBriefTitle: String
+
+    var assets: [DemoAsset]
     var transactions: [DemoTransaction]
 
-    var totalAssetsUSDT: Double {
-        tokens.reduce(0) { $0 + $1.valueUSDT }
+    var btcPrice: Double {
+        assets.first(where: { $0.symbol == "BTC" })?.price ?? 48496.4
+    }
+
+    var totalValuationBTC: Double {
+        totalValuationUSDT / max(btcPrice, 0.0001)
+    }
+
+    var totalValuationCNY: Double {
+        totalValuationUSDT * cnyRate
+    }
+
+    func asset(_ symbol: String) -> DemoAsset? {
+        assets.first(where: { $0.symbol == symbol })
     }
 
     static func makeDefault() -> DemoData {
         DemoData(
-            walletName: "Wallet 01",
-            walletAddress: "0x7A3c4F9d2B8e6C1a5D0f3E7b9C2d4A6e8F0b1C3d",
-            todayPnL: 652.8,
-            cardBalance: 1024.12,
-            rewardsBalance: 406.27,
-            tokens: [
-                TokenHolding(symbol: "USDT", name: "Tether USD", amount: 2150.00, priceUSDT: 1.00, change24h: 0.01),
-                TokenHolding(symbol: "USDC", name: "USD Coin", amount: 1580.50, priceUSDT: 1.00, change24h: 0.02),
-                TokenHolding(symbol: "BTC", name: "Bitcoin", amount: 0.7231, priceUSDT: 64160.5, change24h: 2.35),
-                TokenHolding(symbol: "ETH", name: "Ethereum", amount: 1.25, priceUSDT: 3150.20, change24h: 0.79),
-                TokenHolding(symbol: "SOL", name: "Solana", amount: 12.368, priceUSDT: 76.23, change24h: -1.45)
+            totalValuationUSDT: 1.0,
+            cnyRate: 6.68,
+            tradingAccountUSDT: 0,
+            earnAccountUSDT: 0,
+            todayPnLUSDT: 0,
+            contractSymbol: "BTCUSDT",
+            contractPrice: 48530.9,
+            contractChange: -2.75,
+            contractLeverage: 20,
+            fundingRateText: "-0.0034%",
+            fundingCountdownText: "00:01:15(8h)",
+            promoCountdownText: "6D : 22 : 53 : 25",
+            searchHint: "XAUT",
+            marketBriefDate: "2026-12-28",
+            marketBriefTitle: "UEX 全球观察 – 比特币再失守5万美元，美国芯片出口限制升级，美股科技股盘前承压（12月28日）",
+            assets: [
+                // Home tiles / watchlist / discover
+                DemoAsset(symbol: "BTC", name: "Bitcoin", kind: "crypto", kindLabel: "加密货币", price: 48496.4, change: -2.79, favorite: true),
+                DemoAsset(symbol: "XRP", name: "Ripple", kind: "crypto", kindLabel: "加密货币", price: 0.7597, change: -5.47, favorite: true, tags: ["趋势做空", "短线承压"], note: "Scott Melker 警告，美国委员会的变动可能加剧市场波动"),
+                DemoAsset(symbol: "SOL", name: "Solana", kind: "crypto", kindLabel: "加密货币", price: 76.23, change: -3.16, favorite: true),
+                DemoAsset(symbol: "USDGO", name: "USDGO", kind: "crypto", kindLabel: "加密货币", price: 1.0007, change: 0.01, favorite: true),
+                DemoAsset(symbol: "USDT", name: "Tether", kind: "crypto", kindLabel: "加密货币", amount: 1, price: 1.0, change: 0.01, favorite: false),
+                DemoAsset(symbol: "USDC", name: "USD Coin", kind: "crypto", kindLabel: "加密货币", amount: 0, price: 1.0, change: 0.02, favorite: false),
+                DemoAsset(symbol: "ETH", name: "Ethereum", kind: "crypto", kindLabel: "加密货币", amount: 0, price: 1949.79, change: -2.42, favorite: false),
+                DemoAsset(symbol: "NEAR", name: "NEAR", kind: "crypto", kindLabel: "加密货币", price: 2.1253, change: -3.00, favorite: false, tags: ["趋势做空", "短线承压"], note: "各交易平台表现不一，削弱了 NEAR DEX 活动..."),
+                DemoAsset(symbol: "VVV", name: "VVV", kind: "crypto", kindLabel: "加密货币", price: 33.681, change: 4.99, favorite: false, tags: ["鲸鱼增持", "回购事件"], note: "0xc998 增加 VVV 敞口，释放出巨鲸买入需求..."),
+                DemoAsset(symbol: "DOGE", name: "Dogecoin", kind: "crypto", kindLabel: "加密货币", price: 0.14702, change: -3.35, favorite: false),
+                DemoAsset(symbol: "SKYAI", name: "SKYAI", kind: "crypto", kindLabel: "加密货币", price: 0.08871, change: -2.52, favorite: false),
+                // Stocks / ETFs
+                DemoAsset(symbol: "NVDA", name: "英伟达", kind: "stock", kindLabel: "股票", price: 139.57, change: -1.63, favorite: true, tags: ["增长指引上调", "短线承压"], note: "Tigress 指出英伟达重拾领导优势，AI 需求保持强劲..."),
+                DemoAsset(symbol: "ANT", name: "Anthropic", kind: "stock", kindLabel: "股票", price: 154.95, change: -1.38, favorite: true, tags: ["趋势上行", "短线承压"], note: "分析师给出的目标价整体较为保守，令前景预期..."),
+                DemoAsset(symbol: "TSLA", name: "特斯拉", kind: "stock", kindLabel: "股票", price: 381.98, change: -2.72, favorite: false, tags: ["短线承压", "合作进展"], note: "三星的芯片协议有助于提升特斯拉未来的 AI 算力..."),
+                DemoAsset(symbol: "QQQ", name: "纳指100ETF", kind: "etf", kindLabel: "股票", price: 532.40, change: -0.74, favorite: true),
+                DemoAsset(symbol: "MU", name: "美光科技", kind: "stock", kindLabel: "股票", price: 101.20, change: -2.74, favorite: true),
+                DemoAsset(symbol: "AAPL", name: "苹果", kind: "stock", kindLabel: "股票", price: 325.76, change: 2.45, favorite: false),
+                DemoAsset(symbol: "GOOGL", name: "Google", kind: "stock", kindLabel: "股票", price: 331.10, change: 0.08, favorite: false),
+                DemoAsset(symbol: "MSFT", name: "微软", kind: "stock", kindLabel: "股票", price: 490.10, change: 0.51, favorite: false),
+                DemoAsset(symbol: "AMZN", name: "Amazon", kind: "stock", kindLabel: "股票", price: 251.48, change: 1.06, favorite: false),
+                DemoAsset(symbol: "HOOD", name: "Robinhood", kind: "stock", kindLabel: "股票", price: 110.43, change: 3.88, favorite: false),
+                DemoAsset(symbol: "ORCL", name: "Oracle", kind: "stock", kindLabel: "股票", price: 159.25, change: 1.62, favorite: false),
+                // Commodities
+                DemoAsset(symbol: "XAU", name: "黄金", kind: "metal", kindLabel: "贵金属", price: 3599.64, change: -1.34, favorite: false),
+                DemoAsset(symbol: "XAUT", name: "XAUT/USDT", kind: "related", kindLabel: "现货", price: 3580.74, change: -1.34, favorite: false),
+                DemoAsset(symbol: "XAUUSDT", name: "XAUUSDT", kind: "related", kindLabel: "永续", price: 3600.01, change: -1.33, favorite: false),
+                DemoAsset(symbol: "XAUUSD", name: "XAUUSD", kind: "related", kindLabel: "黄金/指数", price: 3595.02, change: -1.29, favorite: false),
+                // Onchain
+                DemoAsset(symbol: "Snape", name: "Snape", kind: "onchain", kindLabel: "链上", price: 0.0006637, change: 83.09, favorite: false, unit: "$"),
+                DemoAsset(symbol: "2027", name: "2027", kind: "onchain", kindLabel: "链上", price: 0.0006542, change: 2443.88, favorite: false, unit: "$"),
+                DemoAsset(symbol: "CARDS", name: "CARDS", kind: "onchain", kindLabel: "链上", price: 0.1456, change: -13.59, favorite: false, unit: "$"),
+                // Indices
+                DemoAsset(symbol: "NDX", name: "纳斯达克100", kind: "index", kindLabel: "指数", price: 23373.65, change: -3.65, favorite: false),
+                DemoAsset(symbol: "SPX", name: "标普500", kind: "index", kindLabel: "指数", price: 6491.29, change: -2.77, favorite: false),
+                DemoAsset(symbol: "DJI", name: "道琼斯工业平均", kind: "index", kindLabel: "指数", price: 41856.45, change: -2.29, favorite: false),
+                DemoAsset(symbol: "DAX", name: "德国DAX", kind: "index", kindLabel: "指数", price: 24078.10, change: -2.03, favorite: false),
+                DemoAsset(symbol: "FTSE", name: "英国富时100", kind: "index", kindLabel: "指数", price: 9878.89, change: -1.32, favorite: false),
+                DemoAsset(symbol: "N225", name: "日经225", kind: "index", kindLabel: "指数", price: 55139.43, change: -2.35, favorite: false),
+                DemoAsset(symbol: "HSI", name: "恒生指数", kind: "index", kindLabel: "指数", price: 25141.16, change: -1.77, favorite: false),
+                // FX
+                DemoAsset(symbol: "USDJPY", name: "美元/日元", kind: "fx", kindLabel: "外汇", price: 162.548, change: 0.47, favorite: false),
+                DemoAsset(symbol: "EURUSD", name: "欧元/美元", kind: "fx", kindLabel: "外汇", price: 1.06152, change: -0.95, favorite: false),
+                DemoAsset(symbol: "GBPUSD", name: "英镑/美元", kind: "fx", kindLabel: "外汇", price: 1.96181, change: 0.01, favorite: false),
+                DemoAsset(symbol: "AUDUSD", name: "澳元/美元", kind: "fx", kindLabel: "外汇", price: 1.27771, change: -0.53, favorite: false),
+                DemoAsset(symbol: "USDCNH", name: "美元/离岸人民币", kind: "fx", kindLabel: "外汇", price: 6.46137, change: 0.34, favorite: false),
+                DemoAsset(symbol: "USDHKD", name: "美元/港元", kind: "fx", kindLabel: "外汇", price: 0.65068, change: -0.03, favorite: false)
             ],
             transactions: [
                 DemoTransaction(title: "收到 USDT", detail: "从 0x9F2...c41a", amountUSDT: 500, dateText: "12-28 21:16"),
-                DemoTransaction(title: "兑换 BTC → USDT", detail: "汇率 1 BTC = 64,160.5 USDT", amountUSDT: -1200, dateText: "12-27 10:42"),
+                DemoTransaction(title: "合约开多 BTCUSDT", detail: "20x · 全仓", amountUSDT: -1200, dateText: "12-27 10:42"),
                 DemoTransaction(title: "转出 USDC", detail: "至 0x3B7...e90d", amountUSDT: -250, dateText: "12-26 18:05")
             ]
         )
