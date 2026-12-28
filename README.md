@@ -1,46 +1,51 @@
-# Bitget Wallet 模拟器（iPhone 原生 iOS）
+# Bitget 模拟器（iPhone 原生 iOS）
 
-原生 SwiftUI 实现的 Bitget Wallet 高保真模拟器，目标机型 **iPhone 13 Pro（390×844pt @3x）/ iOS 27.3**，浅色主题，全部资产以 **USDT** 计价。
+原生 SwiftUI 实现的 Bitget App 高保真模拟器（按用户实机截图还原），目标机型 **iPhone 13 Pro（390×844pt @3x）/ iOS 27.3**，仅浅色主题，全部资产以 **USDT** 计价可自定义。
+
+> 说明：用户截图对应的是 **Bitget 交易所 App**（底部 Tab：首页 / 行情 / 交易 / TradFi / 资产），不是自托管的 Bitget Wallet。本项目按截图还原该 App；桌面显示名 `Bitget`，图标为 Bitget 交易所图标。
 
 ## 当前状态
 
-- [x] XcodeGen 工程定义、GitHub Actions 云端构建未签名 IPA 的流水线
-- [x] 可编译的 SwiftUI 骨架：底部 Tab、首页（数据驱动）、行情、兑换/发现占位、我的
-- [x] 演示数据模型 + 本地持久化 + App 内「演示数据控制台」（全部字段可改、JSON 导入导出、重置、价格波动开关）
-- [x] 临时 App 图标（来自 App Store 公开素材）
-- [ ] 按参考截图拆解设计 tokens、还原 P0/P1 真实界面
-- [ ] 交互流程（Swap / 转账 / 收款 / 交易记录 / 钱包管理 / 设置）
-- [ ] 实机截图叠加对比、修正比例
-
-## 构建（云端 macOS，产出未签名 IPA）
-
-仓库推送到 GitHub 后自动运行 `.github/workflows/build-ipa.yml`：
-
-1. 安装 XcodeGen，执行 `xcodegen generate`；
-2. `xcodebuild archive`（`CODE_SIGNING_ALLOWED=NO`）编译 Release；
-3. 打包 `BitgetWalletSim-unsigned.ipa`，在 Actions 的 Artifacts 里下载。
-
-也可以手动触发：Actions → Build unsigned IPA → Run workflow。
+- [x] XcodeGen 工程定义、GitHub Actions（`macos-15`）云端构建未签名 IPA
+- [x] **首页**：搜索/美股/通知、总资产估值、充值活动、快捷入口、四宫格行情卡、Banner、自选（加密货币/股票卡片、加入自选/自主添加）、社区/直播/…/活动频道与活动卡片
+- [x] **行情**：发现（市场简报、6 个筛选、加密货币行情与涨跌家数、股票、商品图表切换与相关标的、链上、机器人工具、财经日历）、自选、加密货币、股票、大宗商品、指数、外汇
+- [x] **交易（合约）**：顶部频道、公告、BTCUSDT 永续、全仓/杠杆、资金费率、开仓/平仓、限价单、价格步进/BBO、数量、滑块、止盈止损、可用/可开、买入开多/卖出开空、五档盘口与深度、持仓/委托等底部区域
+- [x] **资产**：资产估值、充值/提现/划转、交易账户/理财卡片、资产筛选与持仓列表
+- [x] **TradFi**：按录屏中"交易美股，首选 Bitget"片段做的初版页面（待参考截图细化）
+- [x] **演示数据控制台**：账户估值、合约参数、文案、全部资产（数量/价格/涨跌/自选）、交易记录、JSON 导入导出、重置、价格波动开关
+- [x] 隐藏入口（模拟器专用）：资产页长按「资产估值」、资产页右上角历史图标、底部悬浮小助手按钮，三者都能打开演示数据控制台
+- [ ] P1：链上交易（含免责声明/1/4 选币对弹层）、闪兑、每日精选弹层、币种详情、现货/跟单/交易机器人页面
+- [ ] 按实机截图叠加对比修正间距与字号
 
 ## 安装到手机（Sideloadly）
 
 1. iPhone：设置 → 隐私与安全性 → 开启「开发者模式」；
 2. Windows 安装官网版 iTunes + iCloud（不能是 Microsoft Store 版）；
-3. 打开 Sideloadly，拖入 `BitgetWalletSim-unsigned.ipa`，输入自己的 Apple ID，USB 连接手机，开始签名安装；
-4. 首次安装后：设置 → 通用 → VPN 与设备管理 → 信任证书；
-5. 免费 Apple ID 有效期 7 天（可用 Sideloadly 自动续签）；付费开发者账号为 1 年。
+3. 下载最新 `BitgetWalletSim-unsigned.ipa`（Actions Artifacts 是 zip，需解压；或用仓库本地 `dist/`）；
+4. 打开 Sideloadly，拖入 IPA，输入自己的 Apple ID，USB 连接手机，开始签名安装；
+5. 首次安装后：设置 → 通用 → VPN 与设备管理 → 信任证书；
+6. 免费 Apple ID 有效期 7 天（Sideloadly 可自动续签）；付费开发者账号为 1 年。
 
 Bundle ID：`com.jiia.bitgetwalletsim`（与真 Bitget 不同，可共存）。
 
+## 构建
+
+推送到 `main` 自动运行 `.github/workflows/build-ipa.yml`：
+
+1. 安装 XcodeGen，执行 `xcodegen generate`；
+2. `xcodebuild archive`（`CODE_SIGNING_ALLOWED=NO`）编译 Release；
+3. 打包 `BitgetWalletSim-unsigned.ipa`，在 Actions 的 Artifacts 里下载。
+
 ## 本地目录约定
 
-- `reference/`：真机参考截图/录屏（不入库）
-- `.research/`：App Store 公开素材（不入库）
+- `reference/`：用户真机截图与录屏（不入库）
+- `.research/`：App Store 公开素材与抽帧（不入库）
+- `dist/`：本地保存的未签名 IPA（不入库）
 - `BitgetWalletSim/`：SwiftUI 源码与资源
 
 ## 设计还原原则
 
-- 画布基准：iPhone 13 Pro 390×844pt；尺寸全部用 pt 标注，不做整体拉伸；
+- 画布基准：iPhone 13 Pro 390×844pt；尺寸按 pt 标注；
 - 状态栏、Home 指示条、导航手势使用系统原生；
-- 颜色、字号、圆角、间距从参考截图量取后统一写入 `DesignSystem/Theme.swift`；
+- 颜色（黑字、灰卡 #F3F4F6、青色 #45E0F5、涨 #4FB3D0、跌 #EB4978）与字号从参考截图量取后统一写入 `DesignSystem/Theme.swift`；
 - 仅浅色模式（Info.plist 固定 `UIUserInterfaceStyle = Light`）。
