@@ -1,4 +1,4 @@
-name: BitgetWalletSim
+﻿name: BitgetWalletSim
 options:
   bundleIdPrefix: com.jiia
   deploymentTarget:
@@ -22,7 +22,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.jiia.bitgetwalletsim
         PRODUCT_NAME: BitgetWalletSim
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Bitget Wallet"
+        INFOPLIST_KEY_CFBundleDisplayName: "Bitget"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
