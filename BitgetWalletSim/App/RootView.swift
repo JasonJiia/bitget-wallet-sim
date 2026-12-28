@@ -21,7 +21,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .market: return "chart.line.uptrend.xyaxis"
         case .trade: return "arrow.left.arrow.right"
         case .tradFi: return "square.stack.3d.up.fill"
-        case .assets: return "wallet.pass.fill"
+        case .assets: return "creditcard.fill"
         }
     }
 }

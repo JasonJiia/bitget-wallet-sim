@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 /// Design tokens measured from the real-device screenshots (iPhone 13 Pro, 390x844pt @3x, light theme).
 enum Theme {
