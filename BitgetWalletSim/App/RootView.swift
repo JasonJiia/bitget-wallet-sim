@@ -39,6 +39,7 @@ struct RootView: View {
     @State private var tradeSegment: String
     @State private var activeSheet: ActiveSheet?
     @State private var showMascotMenu = false
+    @State private var showProfileCover = false
 
     /// Supports CI screenshot launches: `-initialTab market -tradeSegment 链上交易 -initialSheet console`.
     init() {
@@ -60,6 +61,7 @@ struct RootView: View {
         case "dailyPicks": _activeSheet = State(initialValue: .dailyPicks)
         default: _activeSheet = State(initialValue: nil)
         }
+        _showProfileCover = State(initialValue: sheetArg == "profile")
     }
 
     var body: some View {
@@ -118,6 +120,10 @@ struct RootView: View {
                 DailyPicksSheet()
                     .environmentObject(store)
             }
+        }
+        .fullScreenCover(isPresented: $showProfileCover) {
+            ProfileView(onBack: { showProfileCover = false })
+                .environmentObject(store)
         }
     }
 }

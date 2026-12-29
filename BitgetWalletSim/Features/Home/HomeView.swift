@@ -5,6 +5,7 @@ struct HomeView: View {
     @State private var selectedCategory = "自选"
     @State private var selectedFeed = "活动"
     @State private var showAddWatchlist = false
+    @State private var showProfile = false
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -40,13 +41,22 @@ struct HomeView: View {
             AddWatchlistSheet()
                 .environmentObject(store)
         }
+        .fullScreenCover(isPresented: $showProfile) {
+            ProfileView(onBack: { showProfile = false })
+                .environmentObject(store)
+        }
     }
 
     // MARK: - Top bar
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            BitgetLogoMark(size: 26)
+            Button {
+                showProfile = true
+            } label: {
+                BitgetLogoMark(size: 26)
+            }
+            .buttonStyle(.plain)
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 15, weight: .semibold))
@@ -383,6 +393,16 @@ struct HomeView: View {
             feedTabBar
                 .padding(.top, 22)
 
+            feedContent
+                .padding(.top, 12)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+    }
+
+    @ViewBuilder
+    private var feedContent: some View {
+        if selectedFeed == "活动" {
             VStack(spacing: 10) {
                 FeedPromoCard(
                     icon: "gift.fill",
@@ -400,10 +420,23 @@ struct HomeView: View {
                     chip: "5万起投 | 美债打底 | 坐享机构级稳健理财"
                 )
             }
-            .padding(.top, 12)
+        } else {
+            VStack(spacing: 10) {
+                ForEach(feedNews.indices, id: \.self) { index in
+                    let item = feedNews[index]
+                    FeedNewsCard(title: item.0, source: item.1, time: item.2, icon: item.3)
+                }
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
+    }
+
+    private var feedNews: [(String, String, String, String)] {
+        [
+            ("Bitget 美股热点狙击 | 2026.12.29 主线：芯片出口管制落地 | 中美博弈·稀土反制·设备股反弹·古巴打击", "Bitget 美股热点狙击", "12-29 10:58", "chart.line.uptrend.xyaxis"),
+            ("英伟达寒冬未过，冬去春来：中美博弈，稀土大象起舞", "Bitget 美股热点狙击", "12-29 10:40", "memorychip.fill"),
+            ("「全球市场」比特币2.7万关口胶着，巴克莱预计2027年降息预期或升温", "全球市场", "12-29 10:12", "bitcoinsign.circle.fill"),
+            ("[今日行情] 比特币再失守5万美元，美国芯片出口限制升级，美股科技股盘前承压", "Bitget 美股热点狙击", "12-29 09:35", "chart.bar.fill")
+        ]
     }
 
     private var feedTabBar: some View {
@@ -641,8 +674,7 @@ struct WatchStockCard: View {
     }
 }
 
-struct FeedPromoCard: View {
-    let icon: String
+struct FeedPromoCard: View {    let icon: String
     let title: String
     let chip: String
 
@@ -675,6 +707,61 @@ struct FeedPromoCard: View {
                     )
             }
             Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Theme.line, lineWidth: 1)
+                )
+        )
+    }
+}
+
+/// Community / news feed card (title + source/time + thumbnail).
+struct FeedNewsCard: View {
+    let title: String
+    let source: String
+    let time: String
+    let icon: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineSpacing(2)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 5) {
+                    Text(source)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                        .lineLimit(1)
+                    Text(time)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+            Spacer(minLength: 2)
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xE8F3F8), Color(hex: 0xD9DEE4)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Theme.text.opacity(0.55))
+            }
+            .frame(width: 64, height: 46)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

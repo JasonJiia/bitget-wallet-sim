@@ -101,6 +101,7 @@ jobs:
           capture console -initialTab assets -initialSheet console
           capture daily_picks -initialTab trade -initialSheet dailyPicks
           capture coin_detail -initialTab market -initialAsset BTC
+          capture profile -initialTab home -initialSheet profile
           ls -la shots
 
       - name: Upload screenshots
