@@ -51,7 +51,7 @@ struct TradeView: View {
                             segment = seg
                         } label: {
                             Text(seg)
-                                .font(.system(size: 17, weight: segment == seg ? .bold : .regular))
+                                .font(.system(size: 18, weight: segment == seg ? .bold : .regular))
                                 .foregroundStyle(segment == seg ? Theme.text : Theme.sub)
                         }
                         .buttonStyle(.plain)
@@ -72,7 +72,7 @@ struct TradeView: View {
             .frame(width: 22)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, 4)
     }
 
     // MARK: - Contract page
@@ -110,7 +110,7 @@ struct TradeView: View {
                 .foregroundStyle(Theme.sub)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 21)
     }
 
     private var pairRow: some View {
@@ -163,7 +163,7 @@ struct TradeView: View {
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 18)
     }
 
     private var orderForm: some View {

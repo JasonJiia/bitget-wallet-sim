@@ -127,7 +127,7 @@ struct HomeView: View {
             .padding(.top, 22)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 24)
+        .padding(.top, 30)
     }
 
     // MARK: - Promo
@@ -151,7 +151,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
-        .frame(height: 50)
+        .frame(height: 45)
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(Color(hex: 0xECECEC), lineWidth: 1)
@@ -167,11 +167,11 @@ struct HomeView: View {
             HStack(alignment: .top, spacing: 9) {
                 ForEach(quickEntries.indices, id: \.self) { index in
                     let item = quickEntries[index]
-                    VStack(spacing: 7) {
+                    VStack(spacing: 6) {
                         Image(systemName: item.1)
-                            .font(.system(size: 21, weight: .semibold))
+                            .font(.system(size: 19, weight: .semibold))
                             .foregroundStyle(Theme.text)
-                            .frame(height: 24)
+                            .frame(height: 20)
                         Text(item.0)
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Theme.text)
@@ -182,7 +182,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.top, 26)
+        .padding(.top, 38)
     }
 
     // MARK: - Tiles
@@ -255,7 +255,7 @@ struct HomeView: View {
                 .offset(x: -8, y: -4)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 26)
+        .padding(.top, 22)
     }
 
     // MARK: - Category tabs
@@ -290,7 +290,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.top, 32)
+        .padding(.top, 35)
     }
 
     // MARK: - Category content
