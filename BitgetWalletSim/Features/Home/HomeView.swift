@@ -1,13 +1,18 @@
 import SwiftUI
 
 struct HomeView: View {
+    enum HomeSheet: String, Identifiable {
+        case addWatchlist
+        case deposit
+        var id: String { rawValue }
+    }
+
     @EnvironmentObject private var store: AppStore
     @State private var selectedCategory = "自选"
     @State private var selectedFeed = "活动"
-    @State private var showAddWatchlist = false
+    @State private var homeSheet: HomeSheet?
     @State private var showProfile = false
     @State private var feedCategory = "全部"
-    @State private var showDeposit = false
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -56,13 +61,15 @@ struct HomeView: View {
                 }
             }
         }
-        .sheet(isPresented: $showAddWatchlist) {
-            AddWatchlistSheet()
-                .environmentObject(store)
-        }
-        .sheet(isPresented: $showDeposit) {
-            FundsSheet(action: .deposit)
-                .environmentObject(store)
+        .sheet(item: $homeSheet) { sheet in
+            switch sheet {
+            case .addWatchlist:
+                AddWatchlistSheet()
+                    .environmentObject(store)
+            case .deposit:
+                FundsSheet(action: .deposit)
+                    .environmentObject(store)
+            }
         }
         .fullScreenCover(isPresented: $showProfile) {
             ProfileView(onBack: { showProfile = false })
@@ -156,7 +163,7 @@ struct HomeView: View {
             }
             Spacer(minLength: 6)
             Button {
-                showDeposit = true
+                homeSheet = .deposit
             } label: {
                 Text("充值/C2C")
                     .font(.system(size: 13, weight: .semibold))
@@ -393,7 +400,7 @@ struct HomeView: View {
             .padding(.top, 10)
 
             Button {
-                showAddWatchlist = true
+                homeSheet = .addWatchlist
             } label: {
                 Text("加入自选")
                     .font(.system(size: 15, weight: .semibold))
@@ -406,7 +413,7 @@ struct HomeView: View {
             .padding(.top, 16)
 
             Button {
-                showAddWatchlist = true
+                homeSheet = .addWatchlist
             } label: {
                 Text("自主添加")
                     .font(.system(size: 15, weight: .semibold))
