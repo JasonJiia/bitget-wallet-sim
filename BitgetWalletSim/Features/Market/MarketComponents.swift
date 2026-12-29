@@ -421,3 +421,68 @@ struct CommodityChartView: View {
         }
     }
 }
+
+/// Abstract glass-like infinity illustration used by the "链上交易" hero page.
+struct InfinityMark: View {
+    var body: some View {
+        ZStack {
+            Image(systemName: "infinity")
+                .font(.system(size: 96, weight: .bold))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: 0x9AA3A8),
+                            Color(hex: 0xE8ECEF),
+                            Color(hex: 0x8B949A),
+                            Color(hex: 0x3FD9EE)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .rotationEffect(.degrees(-8))
+                .shadow(color: Color(hex: 0x35D5EA).opacity(0.25), radius: 16, x: 0, y: 6)
+            Image(systemName: "infinity")
+                .font(.system(size: 60, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.35))
+                .rotationEffect(.degrees(-8))
+                .offset(x: -2, y: -4)
+        }
+    }
+}
+
+/// Tiny overlapping flag-style icon for FX pairs (e.g. USDJPY → 🇺🇸🇯🇵).
+struct FxFlagIcon: View {
+    let code: String
+
+    private var flags: (String, String) {
+        let map: [String: String] = [
+            "USD": "🇺🇸",
+            "EUR": "🇪🇺",
+            "GBP": "🇬🇧",
+            "AUD": "🇦🇺",
+            "CNH": "🇨🇳",
+            "CNY": "🇨🇳",
+            "CHF": "🇨🇭",
+            "JPY": "🇯🇵",
+            "CAD": "🇨🇦",
+            "HKD": "🇭🇰"
+        ]
+        let base = String(code.prefix(3))
+        let quote = String(code.dropFirst(3))
+        return (map[base] ?? "🏳️", map[quote] ?? "🏳️")
+    }
+
+    var body: some View {
+        let pair = flags
+        ZStack {
+            Text(pair.0)
+                .font(.system(size: 16))
+                .offset(x: -5, y: 1)
+            Text(pair.1)
+                .font(.system(size: 16))
+                .offset(x: 5, y: -1)
+        }
+        .frame(width: 28, height: 24)
+    }
+}

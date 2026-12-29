@@ -1,14 +1,17 @@
 import SwiftUI
 
 struct MarketView: View {
+    var onOpenChainTrade: () -> Void = {}
     @EnvironmentObject private var store: AppStore
     @State private var selectedTop = "发现"
     @State private var subFilter: String? = nil
     @State private var metalTab = "黄金"
     @State private var metalMetric = "10年期 TIPS 收益率"
-    @State private var cryptoPageFilter = "全部"
+    @State private var cryptoPageFilter = "现货"
+    @State private var cryptoChip = "全部"
+    @State private var fxTab = "全部"
 
-    private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇"]
+    private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
     private let filterPills = ["加密货币", "股票", "商品", "链上", "工具", "财经日历"]
     private let cryptoSymbols = ["XRP", "NEAR", "VVV"]
     private let stockSymbols = ["NVDA", "ANT", "TSLA"]
@@ -107,6 +110,8 @@ struct MarketView: View {
             kindListPage(title: "指数", kind: "index")
         case "外汇":
             kindListPage(title: "外汇", kind: "fx")
+        case "链上交易":
+            onchainHeroPage
         default:
             discoverPage
         }
@@ -455,38 +460,98 @@ struct MarketView: View {
     }
 
     private var cryptoPage: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                ForEach(["全部", "现货", "合约", "股票"], id: \.self) { pill in
+        let list = store.data.assets.filter { $0.kind == "crypto" }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 16) {
+                ForEach(["现货", "合约", "杠杆"], id: \.self) { pill in
                     Button {
                         cryptoPageFilter = pill
                     } label: {
-                        Text(pill)
-                            .font(.system(size: 12, weight: cryptoPageFilter == pill ? .semibold : .regular))
-                            .foregroundStyle(cryptoPageFilter == pill ? Color.white : Theme.text)
-                            .padding(.horizontal, 12)
-                            .frame(height: 28)
-                            .background(
-                                cryptoPageFilter == pill ? Theme.blackButton : Theme.tile,
-                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            )
+                        VStack(spacing: 4) {
+                            Text(pill)
+                                .font(.system(size: 14, weight: cryptoPageFilter == pill ? .bold : .regular))
+                                .foregroundStyle(cryptoPageFilter == pill ? Theme.text : Theme.sub)
+                            Rectangle()
+                                .fill(cryptoPageFilter == pill ? Theme.text : Color.clear)
+                                .frame(width: 16, height: 2.5)
+                                .clipShape(Capsule())
+                        }
                     }
                     .buttonStyle(.plain)
                 }
+                Spacer()
             }
-            sectionHeader("加密货币 · 最热门")
-                .padding(.top, 14)
+            .padding(.horizontal, 16)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(["全部", "稀有", "核心资产", "Pre-IPO", "股票", "USDT"], id: \.self) { chip in
+                        Button {
+                            cryptoChip = chip
+                        } label: {
+                            Text(chip)
+                                .font(.system(size: 11, weight: cryptoChip == chip ? .semibold : .regular))
+                                .foregroundStyle(cryptoChip == chip ? Theme.text : Theme.sub)
+                                .padding(.horizontal, 8)
+                                .frame(height: 24)
+                                .background(cryptoChip == chip ? Theme.tile : Color.clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.top, 10)
+
             VStack(spacing: 0) {
-                ForEach(store.data.assets.filter { $0.kind == "crypto" && $0.symbol != "USDT" && $0.symbol != "USDC" }) { asset in
-                    MarketAssetRow(asset: asset, showSpark: true)
-                    Divider().overlay(Theme.line)
+                ForEach(list) { asset in
+                    HStack(spacing: 10) {
+                        CoinIcon(symbol: asset.symbol, size: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(asset.symbol)/USDT")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                            Text(asset.name)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.sub)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text(priceText(asset))
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                            Text(Fmt.percent(asset.change, digits: 2))
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .frame(minWidth: 56, minHeight: 20)
+                                .background(
+                                    asset.change >= 0 ? Theme.up : Theme.down,
+                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                )
+                        }
+                    }
+                    .padding(.vertical, 8)
                 }
             }
-            .padding(.horizontal, 12)
-            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
+    }
+
+    private func priceText(_ asset: DemoAsset) -> String {
+        let digits: Int
+        if asset.price < 0.001 {
+            digits = 7
+        } else if asset.price < 1 {
+            digits = 5
+        } else if asset.price < 10 {
+            digits = 4
+        } else {
+            digits = 2
+        }
+        return Fmt.price(asset.price, maxDigits: digits)
     }
 
     private var stocksPage: some View {
@@ -516,19 +581,168 @@ struct MarketView: View {
     }
 
     private func kindListPage(title: String, kind: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionHeader(title)
+        let list = store.data.assets.filter { $0.kind == kind }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 18) {
+                ForEach(["全部", "黄金/指数"], id: \.self) { tab in
+                    Button {
+                        fxTab = tab
+                    } label: {
+                        VStack(spacing: 5) {
+                            Text(tab)
+                                .font(.system(size: 13, weight: fxTab == tab ? .bold : .regular))
+                                .foregroundStyle(fxTab == tab ? Theme.text : Theme.sub)
+                            Rectangle()
+                                .fill(fxTab == tab ? Theme.text : Color.clear)
+                                .frame(width: 16, height: 2.5)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+
+            HStack(spacing: 0) {
+                Text("名称")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 2) {
+                    Text("价格")
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 8, weight: .semibold))
+                }
+                .frame(width: 78, alignment: .trailing)
+                HStack(spacing: 2) {
+                    Text("涨跌")
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 8, weight: .semibold))
+                }
+                .frame(width: 68, alignment: .center)
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(Theme.sub)
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+            .padding(.bottom, 4)
+
             VStack(spacing: 0) {
-                ForEach(store.data.assets.filter { $0.kind == kind }) { asset in
-                    MarketAssetRow(asset: asset)
-                    Divider().overlay(Theme.line)
+                ForEach(list) { asset in
+                    HStack(spacing: 8) {
+                        if kind == "fx" {
+                            FxFlagIcon(code: asset.symbol)
+                        } else {
+                            CoinIcon(symbol: asset.symbol, size: 28)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(asset.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .lineLimit(1)
+                            Text(asset.symbol)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.sub)
+                        }
+                        Spacer(minLength: 4)
+                        Text("$" + priceString(asset))
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .frame(width: 78, alignment: .trailing)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(Fmt.percent(asset.change, digits: 2))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 68, height: 26)
+                            .background(
+                                asset.change >= 0 ? Theme.up : Theme.down,
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            )
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
                 }
             }
-            .padding(.horizontal, 12)
-            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.top, 2)
+
+            if kind == "fx" {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("模拟报价 · 实时数据来源 Bitget / Yahoo Finance")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
+    }
+
+    private func priceString(_ asset: DemoAsset) -> String {
+        let digits: Int
+        let p = asset.price
+        if p < 0.001 {
+            digits = 7
+        } else if p < 1 {
+            digits = 5
+        } else if p < 10 {
+            digits = 5
+        } else if p < 1000 {
+            digits = 3
+        } else {
+            digits = 2
+        }
+        return Fmt.price(p, maxDigits: digits)
+    }
+
+    private var onchainHeroPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            InfinityMark()
+                .frame(maxWidth: .infinity)
+                .frame(height: 210)
+                .padding(.top, 10)
+
+            Text("交易链上热门代币\n赢取夺金奖池")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .lineSpacing(5)
+                .padding(.horizontal, 16)
+
+            Text("主链全覆盖支持：\nETH、SOL、BSC、BASE")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+                .lineSpacing(4)
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+
+            Button {
+            } label: {
+                HStack(spacing: 6) {
+                    Text("查看更多")
+                        .font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(Theme.text)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 22)
+
+            Button {
+                onOpenChainTrade()
+            } label: {
+                Text("开始交易")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+        }
     }
 
     // MARK: - Helpers

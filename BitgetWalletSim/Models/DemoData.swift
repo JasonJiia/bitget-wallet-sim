@@ -73,6 +73,20 @@ struct DemoData: Codable, Equatable {
     var fundingRateText: String
     var fundingCountdownText: String
 
+    // Spot trade page (TRX/USDT)
+    var spotName: String
+    var spotSymbol: String
+    var spotToken: String
+    var spotPrice: Double
+    var spotChange: Double
+
+    // Onchain trade page (UGR) and demo quote
+    var chainSymbol: String
+    var chainMarketCapText: String
+    var chainExtraText: String
+    var chainPrice: Double
+    var chainChange: Double
+
     // Texts
     var promoCountdownText: String
     var searchHint: String
@@ -111,6 +125,16 @@ struct DemoData: Codable, Equatable {
             contractLeverage: 20,
             fundingRateText: "-0.0034%",
             fundingCountdownText: "00:01:15(8h)",
+            spotName: "TRON",
+            spotSymbol: "TRX/USDT",
+            spotToken: "TRX",
+            spotPrice: 0.28319,
+            spotChange: -1.42,
+            chainSymbol: "UGR",
+            chainMarketCapText: "$1.57亿",
+            chainExtraText: "78.7%",
+            chainPrice: 1.026,
+            chainChange: 3.89,
             promoCountdownText: "6D : 22 : 53 : 25",
             searchHint: "XAUT",
             marketBriefDate: "2026-12-28",
@@ -159,11 +183,15 @@ struct DemoData: Codable, Equatable {
                 DemoAsset(symbol: "HSI", name: "恒生指数", kind: "index", kindLabel: "指数", price: 25141.16, change: -1.77, favorite: false),
                 // FX
                 DemoAsset(symbol: "USDJPY", name: "美元/日元", kind: "fx", kindLabel: "外汇", price: 162.548, change: 0.47, favorite: false),
-                DemoAsset(symbol: "EURUSD", name: "欧元/美元", kind: "fx", kindLabel: "外汇", price: 1.06152, change: -0.95, favorite: false),
-                DemoAsset(symbol: "GBPUSD", name: "英镑/美元", kind: "fx", kindLabel: "外汇", price: 1.96181, change: 0.01, favorite: false),
-                DemoAsset(symbol: "AUDUSD", name: "澳元/美元", kind: "fx", kindLabel: "外汇", price: 1.27771, change: -0.53, favorite: false),
-                DemoAsset(symbol: "USDCNH", name: "美元/离岸人民币", kind: "fx", kindLabel: "外汇", price: 6.46137, change: 0.34, favorite: false),
-                DemoAsset(symbol: "USDHKD", name: "美元/港元", kind: "fx", kindLabel: "外汇", price: 0.65068, change: -0.03, favorite: false)
+                DemoAsset(symbol: "EURUSD", name: "欧元/美元", kind: "fx", kindLabel: "外汇", price: 1.06752, change: -0.15, favorite: false),
+                DemoAsset(symbol: "GBPAUD", name: "英镑/澳元", kind: "fx", kindLabel: "外汇", price: 1.96361, change: -0.20, favorite: false),
+                DemoAsset(symbol: "GBPUSD", name: "英镑/美元", kind: "fx", kindLabel: "外汇", price: 1.27771, change: -0.08, favorite: false),
+                DemoAsset(symbol: "USDCNH", name: "美元/离岸人民币", kind: "fx", kindLabel: "外汇", price: 6.68137, change: 0.03, favorite: false),
+                DemoAsset(symbol: "AUDUSD", name: "澳元/美元", kind: "fx", kindLabel: "外汇", price: 0.65068, change: 0.18, favorite: false),
+                DemoAsset(symbol: "GBPCHF", name: "英镑/瑞郎", kind: "fx", kindLabel: "外汇", price: 1.10436, change: 0.05, favorite: false),
+                DemoAsset(symbol: "CHFJPY", name: "瑞郎/日元", kind: "fx", kindLabel: "外汇", price: 188.054, change: 0.67, favorite: false),
+                DemoAsset(symbol: "USDCAD", name: "美元/加元", kind: "fx", kindLabel: "外汇", price: 1.43613, change: 0.18, favorite: false),
+                DemoAsset(symbol: "USDHKD", name: "美元/港元", kind: "fx", kindLabel: "外汇", price: 7.80012, change: -0.02, favorite: false)
             ],
             transactions: [
                 DemoTransaction(title: "收到 USDT", detail: "从 0x9F2...c41a", amountUSDT: 500, dateText: "12-28 21:16"),

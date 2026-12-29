@@ -26,20 +26,37 @@ enum AppTab: String, CaseIterable, Identifiable {
     }
 }
 
+enum ActiveSheet: String, Identifiable {
+    case console
+    case dailyPicks
+
+    var id: String { rawValue }
+}
+
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
     @State private var selection: AppTab = .home
-    @State private var showConsole = false
+    @State private var tradeSegment = "合约"
+    @State private var activeSheet: ActiveSheet?
+    @State private var showMascotMenu = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
                 switch selection {
-                case .home: HomeView()
-                case .market: MarketView()
-                case .trade: TradeView()
-                case .tradFi: TradFiView()
-                case .assets: AssetsView(onOpenConsole: { showConsole = true })
+                case .home:
+                    HomeView()
+                case .market:
+                    MarketView(onOpenChainTrade: {
+                        tradeSegment = "链上交易"
+                        selection = .trade
+                    })
+                case .trade:
+                    TradeView(segment: $tradeSegment)
+                case .tradFi:
+                    TradFiView()
+                case .assets:
+                    AssetsView(onOpenConsole: { activeSheet = .console })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -49,7 +66,7 @@ struct RootView: View {
         .background(Theme.bg.ignoresSafeArea())
         .overlay(alignment: .bottomTrailing) {
             Button {
-                showConsole = true
+                showMascotMenu = true
             } label: {
                 MascotBadge(size: 26)
             }
@@ -57,9 +74,20 @@ struct RootView: View {
             .padding(.trailing, 5)
             .padding(.bottom, 98)
         }
-        .sheet(isPresented: $showConsole) {
-            NavigationStack {
-                DemoDataConsoleView()
+        .confirmationDialog("小助手", isPresented: $showMascotMenu, titleVisibility: .visible) {
+            Button("演示数据控制台") { activeSheet = .console }
+            Button("每日精选") { activeSheet = .dailyPicks }
+            Button("取消", role: .cancel) {}
+        }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .console:
+                NavigationStack {
+                    DemoDataConsoleView()
+                        .environmentObject(store)
+                }
+            case .dailyPicks:
+                DailyPicksSheet()
                     .environmentObject(store)
             }
         }

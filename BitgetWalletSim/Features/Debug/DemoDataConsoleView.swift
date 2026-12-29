@@ -41,6 +41,23 @@ struct DemoDataConsoleView: View {
                 TextField("资金费率倒计时", text: $store.data.fundingCountdownText)
             }
 
+            Section("现货 / 链上交易 / 闪兑") {
+                TextField("现货对（如 TRX/USDT）", text: $store.data.spotSymbol)
+                TextField("现货名称（如 TRON）", text: $store.data.spotName)
+                TextField("现货代币（如 TRX）", text: $store.data.spotToken)
+                TextField("现货价格", value: $store.data.spotPrice, format: .number)
+                    .keyboardType(.decimalPad)
+                TextField("现货涨跌 (%)", value: $store.data.spotChange, format: .number)
+                    .keyboardType(.numbersAndPunctuation)
+                TextField("链上代币（如 UGR）", text: $store.data.chainSymbol)
+                TextField("链上标签一（如 $1.57亿）", text: $store.data.chainMarketCapText)
+                TextField("链上标签二（如 78.7%）", text: $store.data.chainExtraText)
+                TextField("链上价格", value: $store.data.chainPrice, format: .number)
+                    .keyboardType(.decimalPad)
+                TextField("链上涨跌 (%)", value: $store.data.chainChange, format: .number)
+                    .keyboardType(.numbersAndPunctuation)
+            }
+
             Section("文案") {
                 TextField("搜索框占位", text: $store.data.searchHint)
                 TextField("活动倒计时", text: $store.data.promoCountdownText)

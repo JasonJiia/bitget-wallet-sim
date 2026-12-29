@@ -2,22 +2,31 @@ import SwiftUI
 
 struct TradeView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var segment = "合约"
+    @Binding var segment: String
     @State private var positionMode = "开仓"
     @State private var priceText = ""
     @State private var qtyText = ""
     @State private var showTPSL = false
 
-    private let segments = ["合约", "现货", "链上交易", "交易机器人", "跟单"]
+    private let segments = ["合约", "现货", "链上交易", "交易机器人", "跟单", "闪兑"]
 
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 topSegments
-                if segment == "合约" {
+                switch segment {
+                case "合约":
                     contractPage
-                } else {
-                    placeholderPage
+                case "现货":
+                    SpotTradeView()
+                case "链上交易":
+                    ChainTradeView()
+                case "闪兑":
+                    SwapView()
+                case "跟单":
+                    FollowView()
+                default:
+                    robotPage
                 }
             }
             .padding(.top, 6)
@@ -36,13 +45,13 @@ struct TradeView: View {
     private var topSegments: some View {
         HStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 18) {
+                HStack(spacing: 12) {
                     ForEach(segments, id: \.self) { seg in
                         Button {
                             segment = seg
                         } label: {
                             Text(seg)
-                                .font(.system(size: 19, weight: segment == seg ? .bold : .regular))
+                                .font(.system(size: segment == seg ? 18 : 15, weight: segment == seg ? .bold : .regular))
                                 .foregroundStyle(segment == seg ? Theme.text : Theme.sub)
                         }
                         .buttonStyle(.plain)
@@ -572,22 +581,38 @@ struct TradeView: View {
 
     // MARK: - Other segments
 
-    private var placeholderPage: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "square.stack.3d.up.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(Theme.brand)
-            Text(segment)
+    private var robotPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("交易机器人")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Theme.text)
-            Text("该频道待补充参考截图后按原版细化，当前为占位页。")
+            Text("一键开启，追求超额收益")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.sub)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
+            RobotToolCard(
+                iconSymbol: "XRP",
+                title: "XRPUSDT 合约网格",
+                subtitle: "连续30日超越合约持仓",
+                subtitleValue: "+89.03%",
+                bigValue: "+69.84%",
+                legendA: "合约网格",
+                legendB: "合约",
+                seed: "xrp-grid"
+            )
+            .padding(.top, 4)
+            RobotToolCard(
+                iconSymbol: "NVDA",
+                title: "rNVDA/USDT 现货趋势追踪",
+                subtitle: "连续30日超越现货持仓",
+                subtitleValue: "+103.87%",
+                bigValue: "+98.46%",
+                legendA: "现货趋势追踪",
+                legendB: "现货",
+                seed: "nvda-trend"
+            )
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 80)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
     }
 }
 

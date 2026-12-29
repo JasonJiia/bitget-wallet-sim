@@ -166,7 +166,7 @@ struct CoinIcon: View {
         case "ETH": return Color(hex: 0x627EEA)
         case "SOL": return Color(hex: 0x101014)
         case "XRP": return Color(hex: 0x23292F)
-        case "USDGO": return Color(hex: 0x2E7CF6)
+        case "USDGO": return Color(hex: 0x3DD24F)
         case "QQQ": return Color(hex: 0x161616)
         case "MU": return Color(hex: 0x2C6BED)
         case "NVDA": return Color(hex: 0x76B900)
@@ -184,6 +184,7 @@ struct CoinIcon: View {
         case "SNAPE": return Color(hex: 0x3A3D42)
         case "2027": return Color(hex: 0x101014)
         case "CARDS": return Color(hex: 0x2B1B14)
+        case "UGR": return Color(hex: 0x15171C)
         default: return Color(hex: 0x9AA0A6)
         }
     }
@@ -220,7 +221,14 @@ struct CoinIcon: View {
     var body: some View {
         ZStack {
             Circle().fill(background)
-            if symbol.uppercased() == "NVDA" {
+            if symbol.uppercased() == "USDGO" {
+                Circle()
+                    .fill(Color(hex: 0x0D120F))
+                    .frame(width: size * 0.72, height: size * 0.72)
+                Text("$")
+                    .font(.system(size: size * 0.5, weight: .heavy))
+                    .foregroundStyle(Color(hex: 0x49E15A))
+            } else if symbol.uppercased() == "NVDA" {
                 Image(systemName: "eye.fill")
                     .font(.system(size: size * 0.44, weight: .bold))
                     .foregroundStyle(foreground)
