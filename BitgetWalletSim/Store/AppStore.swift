@@ -80,7 +80,7 @@ final class AppStore: ObservableObject {
         if liveSource != source {
             liveSource = source
         }
-        if source.hasPrefix("实时") {
+        if source.hasPrefix("实时") && source != "实时行情" {
             liveUpdated = Date()
         }
     }

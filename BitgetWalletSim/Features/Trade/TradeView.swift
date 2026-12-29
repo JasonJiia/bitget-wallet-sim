@@ -45,13 +45,13 @@ struct TradeView: View {
     private var topSegments: some View {
         HStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                HStack(spacing: 14) {
                     ForEach(segments, id: \.self) { seg in
                         Button {
                             segment = seg
                         } label: {
                             Text(seg)
-                                .font(.system(size: segment == seg ? 18 : 15, weight: segment == seg ? .bold : .regular))
+                                .font(.system(size: 17, weight: segment == seg ? .bold : .regular))
                                 .foregroundStyle(segment == seg ? Theme.text : Theme.sub)
                         }
                         .buttonStyle(.plain)
@@ -81,7 +81,7 @@ struct TradeView: View {
         VStack(alignment: .leading, spacing: 0) {
             announcementRow
             pairRow
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
                 orderForm
                 orderBook
             }
@@ -165,15 +165,23 @@ struct TradeView: View {
     private var orderForm: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                PillLabel(text: "全仓", height: 26, radius: 7)
-                PillLabel(text: "\(store.data.contractLeverage)x", height: 26, radius: 7)
+                Text("全仓")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .frame(width: 74, height: 30)
+                    .background(Theme.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                Text("\(store.data.contractLeverage)x")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .frame(width: 74, height: 30)
+                    .background(Theme.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 Spacer(minLength: 2)
                 VStack(alignment: .trailing, spacing: 1) {
                     Text("资金费率 / 倒计时")
-                        .font(.system(size: 9))
+                        .font(.system(size: 10))
                         .foregroundStyle(Theme.sub)
                     Text("\(store.data.fundingRateText) / \(store.data.fundingCountdownText)")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
@@ -186,10 +194,10 @@ struct TradeView: View {
                         positionMode = mode
                     } label: {
                         Text(mode)
-                            .font(.system(size: 13, weight: positionMode == mode ? .semibold : .regular))
+                            .font(.system(size: 15, weight: positionMode == mode ? .semibold : .regular))
                             .foregroundStyle(positionMode == mode ? Theme.text : Theme.sub)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 26)
+                            .frame(height: 34)
                             .background(
                                 positionMode == mode ? Color.white : Color.clear,
                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -378,12 +386,12 @@ struct TradeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top) {
                 Text("价格\n(USDT)")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
                     .multilineTextAlignment(.leading)
                 Spacer()
                 Text("数量\n(BTC)")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
                     .multilineTextAlignment(.trailing)
             }
@@ -399,17 +407,17 @@ struct TradeView: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(Fmt.grouped(store.data.contractPrice, digits: 1))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 HStack(spacing: 4) {
                     Text(Fmt.grouped(store.data.contractPrice, digits: 1))
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .foregroundStyle(Theme.sub)
                     Text(Fmt.percent(store.data.contractChange))
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(Theme.down)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(store.data.contractChange >= 0 ? Theme.up : Theme.down)
                 }
             }
             .padding(.vertical, 2)
@@ -461,7 +469,7 @@ struct TradeView: View {
             .frame(height: 26)
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
-        .frame(width: 128)
+        .frame(width: 132)
     }
 
     private let askDepths: [CGFloat] = [0.55, 0.95, 0.35, 0.5, 0.75]
@@ -490,16 +498,16 @@ struct TradeView: View {
             }
             HStack(spacing: 2) {
                 Text(price)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(ask ? Theme.down : Theme.up)
                 Spacer(minLength: 2)
                 Text(amount)
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.text)
             }
             .padding(.horizontal, 3)
         }
-        .frame(height: 16)
+        .frame(height: 18)
     }
 
     // MARK: - Positions area

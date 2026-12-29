@@ -1,119 +1,168 @@
 import SwiftUI
 
-/// TradFi tab: no user screenshot was provided for this tab yet; built from the short
-/// "交易美股，首选 Bitget" frames visible in the reference screen recording.
+/// TradFi tab, rebuilt from the short "交易美股，首选 Bitget" frames in the reference recording.
 struct TradFiView: View {
     @EnvironmentObject private var store: AppStore
 
-    private var indexAssets: [DemoAsset] {
-        store.data.assets.filter { $0.kind == "index" }
-    }
+    private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                heroCard
-                Text("热门指数")
-                    .font(.system(size: 18, weight: .bold))
+            VStack(alignment: .leading, spacing: 0) {
+                topBar
+                tabsBar
+                TradFiIllustration()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 210)
+                    .padding(.top, 14)
+
+                Text("交易美股，首选 Bitget")
+                    .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 16)
-                indexList
+
+                Text("股票现货、股票合约5×24小时不打烊，仅需5美元开启投资之旅")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.sub)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+
+                Button {
+                } label: {
+                    Text("开始使用")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.top, 24)
             }
-            .padding(.top, 8)
+            .padding(.top, 6)
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
     }
 
-    private var header: some View {
-        HStack {
-            Text("TradFi")
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(Theme.text)
-            Spacer()
-            HStack(spacing: 14) {
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                Image(systemName: "bell.fill")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.text)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.sub)
+                Text(store.data.searchHint)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Theme.muted)
+                Spacer(minLength: 0)
             }
-        }
-        .padding(.horizontal, 16)
-    }
+            .padding(.horizontal, 12)
+            .frame(height: 34)
+            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-    private var heroCard: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(hex: 0xDDF8FC), Color(hex: 0xF3F4F6)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 160, height: 108)
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.system(size: 46, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-            }
-            .padding(.top, 6)
-
-            Text("交易美股，首选 Bitget")
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Theme.text)
-
-            Text("覆盖超 7,000 只美股与 ETF，低至 0 佣金，支持零碎股交易")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.sub)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("开始使用")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 156, height: 38)
-                .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 18)
-        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .padding(.horizontal, 16)
-    }
-
-    private var indexList: some View {
-        VStack(spacing: 0) {
-            ForEach(indexAssets) { asset in
-                HStack(spacing: 10) {
-                    CoinIcon(symbol: asset.symbol, size: 28)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(asset.name)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.text)
-                        Text(asset.kindLabel)
-                            .font(.system(size: 11))
-                            .foregroundStyle(Theme.sub)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(Fmt.grouped(asset.price, digits: 2))
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.text)
-                        Text(Fmt.percent(asset.change))
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
-                    }
+            HStack(spacing: 4) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle().fill(Theme.text).frame(width: 3.5, height: 3.5)
                 }
-                .padding(.vertical, 8)
-                Divider().overlay(Theme.line)
+            }
+            .frame(width: 26, height: 26)
+            .overlay(alignment: .topTrailing) {
+                Circle().fill(Theme.brand).frame(width: 4, height: 4).offset(x: 4, y: -6)
             }
         }
-        .padding(.horizontal, 12)
-        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .padding(.horizontal, 16)
+    }
+
+    private var tabsBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 16) {
+                ForEach(topTabs, id: \.self) { tab in
+                    HStack(spacing: 2) {
+                        Text(tab)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(Theme.text)
+                        if tab == "股票" {
+                            Circle()
+                                .fill(Theme.brand)
+                                .frame(width: 4, height: 4)
+                                .offset(y: -7)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Theme.line).frame(height: 0.6)
+        }
+    }
+}
+
+/// Abstract 3D-candlestick style illustration placeholder for the TradFi hero.
+struct TradFiIllustration: View {
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [Color(hex: 0xDFF4FA), Color(hex: 0xF3F4F6)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: 140, height: 140)
+                .offset(x: 56, y: 8)
+
+            HStack(alignment: .bottom, spacing: 12) {
+                candle(body: 78, upper: 22, lower: 14, width: 16)
+                candle(body: 52, upper: 16, lower: 12, width: 16)
+                candle(body: 66, upper: 26, lower: 16, width: 18)
+                candle(body: 92, upper: 20, lower: 12, width: 18)
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: 0xE8ECEF), Color(hex: 0x9DA6AD)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 58, height: 58)
+                        .shadow(color: Color.black.opacity(0.12), radius: 8, y: 4)
+                    Image(systemName: "bitcoinsign")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.9))
+                }
+                .offset(y: -8)
+            }
+            .offset(y: 6)
+        }
+    }
+
+    private func candle(body: CGFloat, upper: CGFloat, lower: CGFloat, width: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(Color(hex: 0xB7BEC4))
+                .frame(width: 2.5, height: upper)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(hex: 0xE8ECEF), Color(hex: 0x8D969D)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: width, height: body)
+                .shadow(color: Color.black.opacity(0.10), radius: 4, y: 2)
+            Capsule()
+                .fill(Color(hex: 0xB7BEC4))
+                .frame(width: 2.5, height: lower)
+        }
     }
 }

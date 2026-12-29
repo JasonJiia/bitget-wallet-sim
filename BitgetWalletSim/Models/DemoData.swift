@@ -166,9 +166,15 @@ struct DemoData: Codable, Equatable {
                 DemoAsset(symbol: "ORCL", name: "Oracle", kind: "stock", kindLabel: "股票", price: 159.25, change: 1.62, favorite: false),
                 // Commodities
                 DemoAsset(symbol: "XAU", name: "黄金", kind: "metal", kindLabel: "贵金属", price: 3599.64, change: -1.34, favorite: false),
+                DemoAsset(symbol: "XAG", name: "白银", kind: "metal", kindLabel: "贵金属", price: 41.91, change: -2.23, favorite: false),
                 DemoAsset(symbol: "XAUT", name: "XAUT/USDT", kind: "related", kindLabel: "现货", price: 3580.74, change: -1.34, favorite: false),
                 DemoAsset(symbol: "XAUUSDT", name: "XAUUSDT", kind: "related", kindLabel: "永续", price: 3600.01, change: -1.33, favorite: false),
-                DemoAsset(symbol: "XAUUSD", name: "XAUUSD", kind: "related", kindLabel: "黄金/指数", price: 3595.02, change: -1.29, favorite: false),
+                DemoAsset(symbol: "XAUUSD", name: "黄金", kind: "related", kindLabel: "黄金/指数", price: 3595.02, change: -1.29, favorite: false),
+                DemoAsset(symbol: "XAGUSD", name: "白银", kind: "commodity", kindLabel: "金属", price: 41.91, change: -2.23, favorite: false),
+                DemoAsset(symbol: "CL", name: "WTI原油", kind: "commodity", kindLabel: "能源", price: 79.573, change: -1.95, favorite: false),
+                DemoAsset(symbol: "USOUSD", name: "WTI原油", kind: "commodity", kindLabel: "能源", price: 79.742, change: -1.61, favorite: false),
+                DemoAsset(symbol: "UKOUSD", name: "布伦特原油", kind: "commodity", kindLabel: "能源", price: 89.407, change: -0.85, favorite: false),
+                DemoAsset(symbol: "R7", name: "布伦特原油", kind: "commodity", kindLabel: "能源", price: 87.490, change: -1.09, favorite: false),
                 // Onchain
                 DemoAsset(symbol: "Snape", name: "Snape", kind: "onchain", kindLabel: "链上", price: 0.0006637, change: 83.09, favorite: false, unit: "$"),
                 DemoAsset(symbol: "2027", name: "2027", kind: "onchain", kindLabel: "链上", price: 0.0006542, change: 2443.88, favorite: false, unit: "$"),

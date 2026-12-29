@@ -10,6 +10,7 @@ struct MarketView: View {
     @State private var cryptoPageFilter = "现货"
     @State private var cryptoChip = "全部"
     @State private var fxTab = "全部"
+    @State private var commodityTab = "全部"
 
     private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
     private let filterPills = ["加密货币", "股票", "商品", "链上", "工具", "财经日历"]
@@ -312,7 +313,7 @@ struct MarketView: View {
                         HStack(spacing: 10) {
                             CoinIcon(symbol: asset.symbol, size: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(asset.name)
+                                Text(asset.symbol == "XAUT" ? "XAUT/USDT" : asset.symbol)
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundStyle(Theme.text)
                                 Text(asset.kindLabel)
@@ -416,13 +417,24 @@ struct MarketView: View {
 
     private var watchlistPage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("自选")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Theme.text)
-                Spacer()
-                Text("编辑")
-                    .font(.system(size: 14))
+            HStack(spacing: 16) {
+                ForEach(["全部", "持有", "现货", "合约", "股票"], id: \.self) { item in
+                    VStack(spacing: 4) {
+                        Text(item)
+                            .font(.system(size: 14, weight: item == "全部" ? .bold : .regular))
+                            .foregroundStyle(item == "全部" ? Theme.text : Theme.sub)
+                        Rectangle()
+                            .fill(item == "全部" ? Theme.text : Color.clear)
+                            .frame(width: 16, height: 2.5)
+                            .clipShape(Capsule())
+                    }
+                }
+                Spacer(minLength: 2)
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.sub)
+                Image(systemName: "pencil")
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.sub)
             }
             sectionHeader("加密货币")
@@ -485,7 +497,7 @@ struct MarketView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(["全部", "稀有", "核心资产", "Pre-IPO", "股票", "USDT"], id: \.self) { chip in
+                    ForEach(["全部", "新币", "核心资产", "Pre-IPO", "股票", "USDT"], id: \.self) { chip in
                         Button {
                             cryptoChip = chip
                         } label: {
@@ -571,13 +583,140 @@ struct MarketView: View {
     }
 
     private var commodityPage: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            commoditySection
-            onchainSection
-                .padding(.top, 22)
+        let summary = store.data.assets.filter { ["XAU", "XAG", "EURUSD"].contains($0.symbol) }
+        let rowsAll = store.data.assets.filter { ["XAUUSD", "XAGUSD", "CL", "USOUSD", "UKOUSD", "R7"].contains($0.symbol) }
+        let rows: [DemoAsset]
+        if commodityTab == "金属" {
+            rows = rowsAll.filter { $0.symbol == "XAUUSD" || $0.symbol == "XAGUSD" }
+        } else if commodityTab == "能源" {
+            rows = rowsAll.filter { $0.symbol != "XAUUSD" && $0.symbol != "XAGUSD" }
+        } else {
+            rows = rowsAll
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
+        return VStack(alignment: .leading, spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(summary) { asset in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(asset.name)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.sub)
+                            Text(commoditySummaryPrice(asset))
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            HStack(spacing: 4) {
+                                Text(Fmt.percent(asset.change))
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+                                Spacer(minLength: 2)
+                                Sparkline(
+                                    values: sparkSeries(seed: asset.symbol, up: asset.change >= 0),
+                                    color: asset.change >= 0 ? Theme.up : Theme.down
+                                )
+                                .frame(width: 44, height: 18)
+                            }
+                        }
+                        .padding(10)
+                        .frame(width: 112, height: 78, alignment: .leading)
+                        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.top, 6)
+
+            HStack(spacing: 16) {
+                ForEach(["全部", "金属", "能源", "农产品"], id: \.self) { tab in
+                    Button {
+                        commodityTab = tab
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(tab)
+                                .font(.system(size: 14, weight: commodityTab == tab ? .bold : .regular))
+                                .foregroundStyle(commodityTab == tab ? Theme.text : Theme.sub)
+                            Rectangle()
+                                .fill(commodityTab == tab ? Theme.text : Color.clear)
+                                .frame(width: 16, height: 2.5)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+
+            HStack(spacing: 0) {
+                Text("名称")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 2) {
+                    Text("价格")
+                    Image(systemName: "arrow.up.arrow.down").font(.system(size: 8, weight: .semibold))
+                }
+                .frame(width: 82, alignment: .trailing)
+                HStack(spacing: 2) {
+                    Text("涨跌")
+                    Image(systemName: "arrow.up.arrow.down").font(.system(size: 8, weight: .semibold))
+                }
+                .frame(width: 68, alignment: .center)
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(Theme.sub)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+
+            VStack(spacing: 0) {
+                ForEach(rows) { asset in
+                    HStack(spacing: 8) {
+                        CoinIcon(symbol: asset.symbol, size: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(asset.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                            Text(asset.symbol)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.sub)
+                        }
+                        Spacer(minLength: 4)
+                        Text(commodityRowPrice(asset))
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .frame(width: 82, alignment: .trailing)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(Fmt.percent(asset.change))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 68, height: 26)
+                            .background(
+                                asset.change >= 0 ? Theme.up : Theme.down,
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            )
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func commoditySummaryPrice(_ asset: DemoAsset) -> String {
+        if asset.symbol == "EURUSD" {
+            return Fmt.price(asset.price, maxDigits: 5)
+        }
+        return Fmt.grouped(asset.price, digits: 2)
+    }
+
+    private func commodityRowPrice(_ asset: DemoAsset) -> String {
+        if asset.symbol == "XAUUSD" || asset.symbol == "XAGUSD" {
+            return "$" + Fmt.grouped(asset.price, digits: 2)
+        }
+        return "$" + Fmt.price(asset.price, maxDigits: 3)
     }
 
     private func kindListPage(title: String, kind: String) -> some View {

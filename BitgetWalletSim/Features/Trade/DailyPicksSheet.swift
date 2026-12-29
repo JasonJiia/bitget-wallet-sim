@@ -78,36 +78,49 @@ struct DailyPicksSheet: View {
         extra: String,
         bought: String
     ) -> some View {
-        HStack(spacing: 10) {
-            CoinIcon(symbol: iconSymbol, size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-                Text(tag)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.sub)
-                HStack(spacing: 4) {
-                    Text(change)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.up)
-                    Text(extra)
-                        .font(.system(size: 10))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                CoinIcon(symbol: iconSymbol, size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                    Text(tag)
+                        .font(.system(size: 11))
                         .foregroundStyle(Theme.sub)
                 }
-                Text(bought)
+                Spacer(minLength: 4)
+                Text(extra)
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
             }
-            Spacer(minLength: 4)
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(change)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Theme.up)
+                    Text("24h 涨幅")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(bought)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                    Text("24h 成交额")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.sub)
+                }
+            }
             Button {
             } label: {
                 Text("买入")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .frame(height: 32)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 38)
                     .background(Theme.blackButton, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)

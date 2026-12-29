@@ -250,11 +250,11 @@ struct ChainTradeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top) {
                 Text("价格\n(USDT)")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
                 Spacer()
                 Text("数量\n(\(store.data.chainSymbol))")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
             }
             VStack(spacing: 2) {
@@ -264,10 +264,10 @@ struct ChainTradeView: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(Fmt.grouped(store.data.chainPrice, digits: 3))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Theme.text)
                 Text(Fmt.percent(store.data.chainChange))
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(store.data.chainChange >= 0 ? Theme.up : Theme.down)
             }
             .padding(.vertical, 2)
@@ -312,7 +312,7 @@ struct ChainTradeView: View {
             .frame(height: 26)
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
-        .frame(width: 128)
+        .frame(width: 132)
     }
 
     private func bookRows(ask: Bool) -> [(String, String)] {
@@ -338,16 +338,16 @@ struct ChainTradeView: View {
             }
             HStack(spacing: 2) {
                 Text(price)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(ask ? Theme.down : Theme.up)
                 Spacer(minLength: 2)
                 Text(amount)
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.text)
             }
             .padding(.horizontal, 3)
         }
-        .frame(height: 16)
+        .frame(height: 18)
     }
 
     private var bottomArea: some View {
@@ -449,20 +449,20 @@ struct ChainDisclaimerSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("免责声明")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 21, weight: .bold))
                         .foregroundStyle(Theme.text)
                     Text("免责声明和用户条款")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.text)
                         .padding(.top, 4)
                     Text("链上交易免责声明")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     ForEach(clauses.indices, id: \.self) { index in
                         Text("\(index + 1). \(clauses[index])")
-                            .font(.system(size: 12))
+                            .font(.system(size: 14))
                             .foregroundStyle(Color(hex: 0x2A2C30))
-                            .lineSpacing(3)
+                            .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     checkRow(

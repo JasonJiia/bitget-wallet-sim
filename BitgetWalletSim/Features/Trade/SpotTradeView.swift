@@ -254,11 +254,11 @@ struct SpotTradeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top) {
                 Text("价格\n(USDT)")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
                 Spacer()
                 Text("数量\n(\(store.data.spotToken))")
-                    .font(.system(size: 9))
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
             }
             VStack(spacing: 2) {
@@ -268,16 +268,16 @@ struct SpotTradeView: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(priceString(store.data.spotPrice))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     Text("≈ ¥\(Fmt.grouped(store.data.spotPrice * store.data.cnyRate))")
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .foregroundStyle(Theme.sub)
                     Text(Fmt.percent(store.data.spotChange))
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(store.data.spotChange >= 0 ? Theme.up : Theme.down)
                 }
             }
@@ -323,7 +323,7 @@ struct SpotTradeView: View {
             .frame(height: 26)
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
-        .frame(width: 128)
+        .frame(width: 132)
     }
 
     private func priceString(_ value: Double) -> String {
@@ -364,16 +364,16 @@ struct SpotTradeView: View {
             }
             HStack(spacing: 2) {
                 Text(price)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(ask ? Theme.down : Theme.up)
                 Spacer(minLength: 2)
                 Text(amount)
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.text)
             }
             .padding(.horizontal, 3)
         }
-        .frame(height: 16)
+        .frame(height: 18)
     }
 
     // MARK: - Bottom

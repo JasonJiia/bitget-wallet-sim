@@ -79,12 +79,17 @@ final class MarketDataService {
         guard !started else { return }
         started = true
         loadInitialSnapshot()
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+        // .common run-loop mode keeps ticking while the user is scrolling a ScrollView.
+        let poll = Timer(timeInterval: 8, repeats: true) { [weak self] _ in
             self?.refresh()
         }
-        simTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+        let sim = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
             self?.simulateTick()
         }
+        RunLoop.main.add(poll, forMode: .common)
+        RunLoop.main.add(sim, forMode: .common)
+        pollTimer = poll
+        simTimer = sim
         refresh()
     }
 

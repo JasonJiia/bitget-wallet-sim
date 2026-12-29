@@ -179,6 +179,8 @@ struct CoinIcon: View {
         case "HOOD": return Color(hex: 0x161616)
         case "ORCL": return Color(hex: 0xE21F26)
         case "XAU", "XAUT", "XAUUSDT", "XAUUSD": return Color(hex: 0xD7A12C)
+        case "XAG", "XAGUSD": return Color(hex: 0x8E979D)
+        case "CL", "USOUSD", "UKOUSD", "R7": return Color(hex: 0x1B1E24)
         case "NEAR": return Color(hex: 0x101014)
         case "VVV": return Color(hex: 0x101014)
         case "SNAPE": return Color(hex: 0x3A3D42)
