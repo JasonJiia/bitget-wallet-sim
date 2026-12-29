@@ -107,6 +107,11 @@ final class MarketDataService {
         simTimer = nil
     }
 
+    /// Manual pull-to-refresh entry point (reuses the regular poll routine).
+    func refreshNow() {
+        refresh()
+    }
+
     private func loadInitialSnapshot() {
         guard anchors.isEmpty else { return }
         if let url = Bundle.main.url(forResource: "market-snapshot", withExtension: "json"),

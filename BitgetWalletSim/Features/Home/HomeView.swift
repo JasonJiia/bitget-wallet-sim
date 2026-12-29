@@ -15,6 +15,7 @@ struct HomeView: View {
     @State private var homeSheet: HomeSheet?
     @State private var showProfile = false
     @State private var feedCategory = "全部"
+    @StateObject private var refreshState = PullToRefreshState()
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -31,45 +32,98 @@ struct HomeView: View {
     ]
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    topBar
-                    valuationBlock
-                    if store.data.showPromoBanner {
-                        promoBox
+        ZStack {
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ScrollOffsetMarker(space: "homeScroll")
+                        topBar
+                        valuationBlock
+                        if store.data.showPromoBanner {
+                            promoBox
+                        }
+                        quickEntriesRow
+                        tileGrid
+                        adBanner
+                        categoryTabs
+                        categoryContent
                     }
-                    quickEntriesRow
-                    tileGrid
-                    adBanner
-                    categoryTabs
-                    categoryContent
+                    .padding(.top, 6)
+                    .padding(.bottom, 100)
+                    .offset(y: refreshState.isRefreshing ? 46 : 0)
+                    .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
                 }
-                .padding(.top, 6)
-                .padding(.bottom, 100)
-            }
-            .background(Theme.bg)
-            .onAppear {
-                if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
-                   feedTabs.contains(feed) {
-                    selectedFeed = feed
+                .coordinateSpace(name: "homeScroll")
+                .background(Theme.bg)
+                .overlay(alignment: .top) {
+                    BitgetRefreshIndicator(
+                        progress: refreshState.indicatorProgress,
+                        isRefreshing: refreshState.isRefreshing
+                    )
+                    .padding(.top, 56)
                 }
-                if UserDefaults.standard.bool(forKey: "homeScrollToFeed") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        withAnimation {
-                            proxy.scrollTo("feedSection", anchor: .top)
+                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
+                    refreshState.handle(minY: minY) {
+                        store.refreshNow()
+                    }
+                }
+                .onAppear {
+                    if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
+                       feedTabs.contains(feed) {
+                        selectedFeed = feed
+                    }
+                    if UserDefaults.standard.bool(forKey: "homeScrollToFeed") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            withAnimation {
+                                proxy.scrollTo("feedSection", anchor: .top)
+                            }
+                        }
+                    }
+                    if homeSheet == nil, let sheet = UserDefaults.standard.string(forKey: "initialSheet") {
+                        if sheet == "search" {
+                            homeSheet = .search
+                        } else if sheet == "deposit" {
+                            homeSheet = .deposit
                         }
                     }
                 }
-                if homeSheet == nil, let sheet = UserDefaults.standard.string(forKey: "initialSheet") {
-                    if sheet == "search" {
-                        homeSheet = .search
-                    } else if sheet == "deposit" {
-                        homeSheet = .deposit
+            }
+            .offset(x: showProfile ? -72 : 0)
+            .animation(.easeInOut(duration: 0.32), value: showProfile)
+
+            if showProfile {
+                ProfileView(
+                    onBack: {
+                        withAnimation(.easeInOut(duration: 0.32)) {
+                            showProfile = false
+                        }
+                    },
+                    onNavigate: { tab, segment in
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            showProfile = false
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            onNavigate(tab, segment)
+                        }
                     }
-                }
+                )
+                .environmentObject(store)
+                .transition(.move(edge: .trailing))
+                .zIndex(2)
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 30)
+                        .onEnded { value in
+                            if value.translation.width > 80 {
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    showProfile = false
+                                }
+                            }
+                        }
+                )
             }
         }
+        .background(Theme.bg.ignoresSafeArea())
+        .animation(.easeInOut(duration: 0.32), value: showProfile)
         .sheet(item: $homeSheet) { sheet in
             switch sheet {
             case .addWatchlist:
@@ -82,18 +136,6 @@ struct HomeView: View {
                 SearchView()
                     .environmentObject(store)
             }
-        }
-        .fullScreenCover(isPresented: $showProfile) {
-            ProfileView(
-                onBack: { showProfile = false },
-                onNavigate: { tab, segment in
-                    showProfile = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        onNavigate(tab, segment)
-                    }
-                }
-            )
-            .environmentObject(store)
         }
     }
 

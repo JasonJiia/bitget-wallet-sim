@@ -141,6 +141,11 @@ final class AppStore: ObservableObject {
         sparklines[symbol]
     }
 
+    /// Trigger an immediate live-data refresh (pull-to-refresh).
+    func refreshNow() {
+        marketService?.refreshNow()
+    }
+
     private func save() {
         // Live quote ticks mutate `data` every 1.5s; throttle disk writes to avoid churn.
         let now = Date().timeIntervalSince1970
