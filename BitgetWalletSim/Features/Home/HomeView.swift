@@ -8,6 +8,7 @@ struct HomeView: View {
         var id: String { rawValue }
     }
 
+    var onNavigate: (AppTab, String) -> Void = { _, _ in }
     @EnvironmentObject private var store: AppStore
     @State private var selectedCategory = "自选"
     @State private var selectedFeed = "活动"
@@ -76,8 +77,16 @@ struct HomeView: View {
             }
         }
         .fullScreenCover(isPresented: $showProfile) {
-            ProfileView(onBack: { showProfile = false })
-                .environmentObject(store)
+            ProfileView(
+                onBack: { showProfile = false },
+                onNavigate: { tab, segment in
+                    showProfile = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        onNavigate(tab, segment)
+                    }
+                }
+            )
+            .environmentObject(store)
         }
     }
 

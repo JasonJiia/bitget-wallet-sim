@@ -69,7 +69,12 @@ struct RootView: View {
             Group {
                 switch selection {
                 case .home:
-                    HomeView()
+                    HomeView(onNavigate: { tab, segment in
+                        if !segment.isEmpty {
+                            tradeSegment = segment
+                        }
+                        selection = tab
+                    })
                 case .market:
                     MarketView(
                         onOpenChainTrade: {
@@ -84,7 +89,10 @@ struct RootView: View {
                 case .trade:
                     TradeView(segment: $tradeSegment)
                 case .tradFi:
-                    TradFiView()
+                    TradFiView(onStart: {
+                        tradeSegment = "现货"
+                        selection = .trade
+                    })
                 case .assets:
                     AssetsView(onOpenConsole: { activeSheet = .console })
                 }
@@ -122,8 +130,17 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showProfileCover) {
-            ProfileView(onBack: { showProfileCover = false })
-                .environmentObject(store)
+            ProfileView(
+                onBack: { showProfileCover = false },
+                onNavigate: { tab, segment in
+                    showProfileCover = false
+                    if !segment.isEmpty {
+                        tradeSegment = segment
+                    }
+                    selection = tab
+                }
+            )
+            .environmentObject(store)
         }
     }
 }

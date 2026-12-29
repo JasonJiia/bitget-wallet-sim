@@ -4,6 +4,8 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject private var store: AppStore
     let onBack: () -> Void
+    var onNavigate: ((AppTab, String) -> Void)? = nil
+    @State private var showDeposit = false
 
     private let quickEntries: [(title: String, icon: String, hot: Bool)] = [
         ("理财狂欢季", "chart.line.uptrend.xyaxis", true),
@@ -48,6 +50,23 @@ struct ProfileView: View {
             .padding(.bottom, 40)
         }
         .background(Theme.bg.ignoresSafeArea())
+        .sheet(isPresented: $showDeposit) {
+            FundsSheet(action: .deposit)
+                .environmentObject(store)
+        }
+    }
+
+    private func handleCommon(_ title: String) {
+        switch title {
+        case "闪兑":
+            onNavigate?(.trade, "闪兑")
+        case "充值":
+            showDeposit = true
+        case "合约":
+            onNavigate?(.trade, "合约")
+        default:
+            break
+        }
     }
 
     private var topBar: some View {
@@ -230,18 +249,23 @@ struct ProfileView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 18) {
                 ForEach(commonEntries.indices, id: \.self) { index in
                     let item = commonEntries[index]
-                    VStack(spacing: 6) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Theme.text)
-                            .frame(height: 24)
-                        Text(item.title)
-                            .font(.system(size: 11))
-                            .foregroundStyle(Theme.text)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                    Button {
+                        handleCommon(item.title)
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: item.icon)
+                                .font(.system(size: 19, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .frame(height: 24)
+                            Text(item.title)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.plain)
                 }
             }
             Button {

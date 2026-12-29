@@ -2,6 +2,7 @@ import SwiftUI
 
 /// TradFi tab, rebuilt from the short "交易美股，首选 Bitget" frames in the reference recording.
 struct TradFiView: View {
+    var onStart: () -> Void = {}
     @EnvironmentObject private var store: AppStore
 
     private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
@@ -30,6 +31,7 @@ struct TradFiView: View {
                     .padding(.top, 10)
 
                 Button {
+                    onStart()
                 } label: {
                     Text("开始使用")
                         .font(.system(size: 16, weight: .semibold))
