@@ -171,11 +171,11 @@ struct RootView: View {
                 Button {
                     showMascotMenu = true
                 } label: {
-                    MascotBadge(size: 40)
+                    MascotBadge(size: 38)
                 }
                 .buttonStyle(.plain)
-                .padding(.trailing, 4)
-                .offset(y: 86)
+                .padding(.trailing, 6.5)
+                .offset(y: 183)
                 .opacity(profileMounted ? 0 : 1)
             }
         }

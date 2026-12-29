@@ -56,11 +56,11 @@ struct HomeView: View {
                         }
                         .padding(.top, 26)
                         .padding(.bottom, 100)
-                        .offset(y: refreshState.isRefreshing ? 92 : 0)
-                        .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
+                        .offset(y: refreshState.isRefreshing ? 55 : 0)
+                        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
                         .overlay(alignment: .top) {
                             BitgetRefreshIndicator(
-                                progress: refreshState.indicatorProgress,
+                                pull: refreshState.pull,
                                 isRefreshing: refreshState.isRefreshing
                             )
                             .padding(.top, 2)
@@ -359,10 +359,6 @@ struct HomeView: View {
                         .stroke(Theme.line, lineWidth: 1)
                 )
         )
-        .overlay(alignment: .bottomTrailing) {
-            MascotBadge(size: 22)
-                .offset(x: -8, y: -4)
-        }
         .padding(.horizontal, 16)
         .padding(.top, 22)
     }

@@ -35,13 +35,13 @@ struct MarketView: View {
             }
             .padding(.top, 6)
             .padding(.bottom, 100)
-            .offset(y: refreshState.isRefreshing ? 92 : 0)
-            .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
+            .offset(y: refreshState.isRefreshing ? 60 : 0)
+            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
         }
         .coordinateSpace(name: "marketScroll")
         .overlay(alignment: .top) {
             BitgetRefreshIndicator(
-                progress: refreshState.indicatorProgress,
+                pull: refreshState.pull,
                 isRefreshing: refreshState.isRefreshing
             )
             .padding(.top, 58)

@@ -21,13 +21,13 @@ struct AssetsView: View {
                 holdingsSection
             }
             .padding(.bottom, 100)
-            .offset(y: refreshState.isRefreshing ? 92 : 0)
-            .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
+            .offset(y: refreshState.isRefreshing ? 64 : 0)
+            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
         }
         .coordinateSpace(name: "assetsScroll")
         .overlay(alignment: .top) {
             BitgetRefreshIndicator(
-                progress: refreshState.indicatorProgress,
+                pull: refreshState.pull,
                 isRefreshing: refreshState.isRefreshing
             )
             .padding(.top, 58)

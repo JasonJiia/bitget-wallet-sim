@@ -123,20 +123,37 @@ struct BitgetLogoMark: View {
 }
 
 /// Floating assistant glyph that sits fixed near the right edge of the screen (official style:
-/// cyan double-chevron with two dots, no filled circle behind it).
+/// cyan double-chevron with two dots, 38x18pt, no filled circle behind it, subtle period pulse).
 struct MascotBadge: View {
-    var size: CGFloat = 40
+    var size: CGFloat = 38
 
     var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+                .truncatingRemainder(dividingBy: 2.3) / 2.3
+            let pulse = pow(max(0.0, sin(Double.pi * t)), 8)
+            glyph(pulse: pulse)
+        }
+    }
+
+    private func glyph(pulse: Double) -> some View {
         HStack(spacing: size * 0.05) {
             Image(systemName: "chevron.left")
-                .font(.system(size: size * 0.46, weight: .black))
+                .font(.system(size: size * 0.40, weight: .black))
+                .offset(x: -1.1 * pulse)
             HStack(spacing: size * 0.06) {
-                Circle().frame(width: size * 0.095, height: size * 0.095)
-                Circle().frame(width: size * 0.095, height: size * 0.095)
+                Circle()
+                    .frame(width: size * 0.085, height: size * 0.085)
+                    .scaleEffect(y: 1 - 0.65 * pulse)
+                    .opacity(1 - 0.5 * pulse)
+                Circle()
+                    .frame(width: size * 0.085, height: size * 0.085)
+                    .scaleEffect(y: 1 - 0.65 * pulse)
+                    .opacity(1 - 0.5 * pulse)
             }
             Image(systemName: "chevron.right")
-                .font(.system(size: size * 0.46, weight: .black))
+                .font(.system(size: size * 0.40, weight: .black))
+                .offset(x: 1.1 * pulse)
         }
         .foregroundStyle(
             LinearGradient(
@@ -145,7 +162,7 @@ struct MascotBadge: View {
                 endPoint: .trailing
             )
         )
-        .frame(width: size, height: size * 0.56)
+        .frame(width: size, height: 18)
         .shadow(color: Color(hex: 0x16C7EA).opacity(0.35), radius: 4, y: 1)
     }
 }
