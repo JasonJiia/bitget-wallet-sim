@@ -68,7 +68,8 @@ final class PullToRefreshState: ObservableObject {
     }
 
     func handle(minY: CGFloat, onRefresh: @escaping () -> Void) {
-        let value = max(minY, 0)
+        // Home/Market content has a 6pt resting top padding; subtract it so the indicator is invisible at rest.
+        let value = max(minY - 6, 0)
         if value > 0 {
             pull = min(value, 96)
         } else if !isRefreshing && pull > 0 {
@@ -77,7 +78,7 @@ final class PullToRefreshState: ObservableObject {
         if value > threshold {
             armed = true
         }
-        if armed && value < 8 && !isRefreshing {
+        if armed && value < 4 && !isRefreshing {
             armed = false
             trigger(onRefresh)
         }

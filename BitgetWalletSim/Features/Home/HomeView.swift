@@ -38,20 +38,22 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ScrollOffsetMarker(space: "homeScroll")
                         topBar
-                        valuationBlock
-                        if store.data.showPromoBanner {
-                            promoBox
+                        VStack(alignment: .leading, spacing: 0) {
+                            valuationBlock
+                            if store.data.showPromoBanner {
+                                promoBox
+                            }
+                            quickEntriesRow
+                            tileGrid
+                            adBanner
+                            categoryTabs
+                            categoryContent
                         }
-                        quickEntriesRow
-                        tileGrid
-                        adBanner
-                        categoryTabs
-                        categoryContent
+                        .offset(y: refreshState.isRefreshing ? 110 : 0)
+                        .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
                     }
                     .padding(.top, 6)
                     .padding(.bottom, 100)
-                    .offset(y: refreshState.isRefreshing ? 46 : 0)
-                    .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
                 }
                 .coordinateSpace(name: "homeScroll")
                 .background(Theme.bg)
@@ -60,7 +62,7 @@ struct HomeView: View {
                         progress: refreshState.indicatorProgress,
                         isRefreshing: refreshState.isRefreshing
                     )
-                    .padding(.top, 56)
+                    .padding(.top, 58)
                 }
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
                     refreshState.handle(minY: minY) {

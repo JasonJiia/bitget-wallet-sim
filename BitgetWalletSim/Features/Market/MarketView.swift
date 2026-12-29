@@ -35,7 +35,7 @@ struct MarketView: View {
             }
             .padding(.top, 6)
             .padding(.bottom, 100)
-            .offset(y: refreshState.isRefreshing ? 46 : 0)
+            .offset(y: refreshState.isRefreshing ? 92 : 0)
             .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
         }
         .coordinateSpace(name: "marketScroll")
@@ -44,7 +44,7 @@ struct MarketView: View {
                 progress: refreshState.indicatorProgress,
                 isRefreshing: refreshState.isRefreshing
             )
-            .padding(.top, 56)
+            .padding(.top, 58)
         }
         .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
             refreshState.handle(minY: minY) {
