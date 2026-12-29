@@ -3,6 +3,8 @@ name: Build unsigned IPA
 on:
   push:
     branches: [main]
+    paths:
+      - 'BitgetWalletSim/**'
   workflow_dispatch:
 
 jobs:
