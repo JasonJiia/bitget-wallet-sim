@@ -8,34 +8,36 @@ struct WalletScrollOffsetPreferenceKey: PreferenceKey {
     }
 }
 
-/// Official Bitget Wallet pull-to-refresh indicator (per 24fps analysis of refer video):
-/// solid cyan chevron `>` above gray caption "Crypto for Everyone".
-/// While refreshing, cycles every ~0.90s:
-///   0.00-0.58: steady full cyan `>`
-///   0.58-0.76: contracts rightward & fades with faint paired dot remnants
-///   0.76-0.81: brief clear frame
-///   0.81-1.00: redraws left-to-right with subtle spring overshoot
+/// Official Bitget Wallet pull-to-refresh indicator (24fps frame analysis of uploaded video):
+/// solid cyan rounded chevron `>` above gray caption "Crypto for Everyone".
+/// Refresh loop (~0.65s):
+///   0.00-0.40: anchor `>` stays sharp while semi-transparent ghost `>` slides right +14pt and fades
+///   0.40-0.58: collapses horizontally into 2 vertically stacked cyan dots (`:`) that fade out
+///   0.58-0.63: brief clear frame
+///   0.63-1.00: crisp cyan chevron sweeps in from left with trailing cyan glow dissipating
 struct BitgetWalletRefreshIndicator: View {
     let pull: CGFloat
     let isRefreshing: Bool
     let animStartDate: Date
 
+    private let period: Double = 0.65
+
     private var opacity: Double {
         if isRefreshing { return 1.0 }
-        return Double(min(max((pull - 6) / 28, 0), 1))
+        return Double(min(max((pull - 6) / 26, 0), 1))
     }
 
     var body: some View {
         TimelineView(.animation(paused: !isRefreshing)) { context in
             let phase: Double = isRefreshing
                 ? context.date.timeIntervalSince(animStartDate)
-                    .truncatingRemainder(dividingBy: 0.90) / 0.90
+                    .truncatingRemainder(dividingBy: period) / period
                 : 0.0
-            let pullScale = isRefreshing ? 1.0 : min(max(0.75 + pull / 320.0, 0.75), 1.06)
+            let pullScale = isRefreshing ? 1.0 : min(max(0.78 + pull / 310.0, 0.78), 1.05)
 
             VStack(spacing: 8) {
                 chevronFrame(phase: phase, pullScale: pullScale)
-                    .frame(width: 24, height: 22)
+                    .frame(width: 44, height: 22)
                 Text("Crypto for Everyone")
                     .font(.system(size: 12, weight: .regular))
                     .foregroundStyle(WalletTheme.sub)
@@ -48,61 +50,67 @@ struct BitgetWalletRefreshIndicator: View {
 
     @ViewBuilder
     private func chevronFrame(phase: Double, pullScale: CGFloat) -> some View {
-        if !isRefreshing || phase < 0.58 {
+        if !isRefreshing {
             WalletChevronShape()
-                .fill(
-                    LinearGradient(
-                        colors: [Color(hex: 0x52F2FF), WalletTheme.cyan],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 16, height: 20)
+                .fill(WalletTheme.chevronGradient)
+                .frame(width: 17, height: 21)
                 .scaleEffect(pullScale)
-        } else if phase < 0.76 {
-            let p = (phase - 0.58) / 0.18 // 0 -> 1
+        } else if phase < 0.40 {
+            let p = phase / 0.40 // 0 -> 1
+            let easeOut = 1.0 - pow(1.0 - p, 2.0)
+            ZStack {
+                // Sliding semi-transparent ghost copy moving right +14pt
+                WalletChevronShape()
+                    .fill(WalletTheme.cyan)
+                    .frame(width: 17, height: 21)
+                    .opacity(0.42 * (1.0 - p))
+                    .offset(x: 14.0 * easeOut)
+
+                // Crisp anchor chevron
+                WalletChevronShape()
+                    .fill(WalletTheme.chevronGradient)
+                    .frame(width: 17, height: 21)
+            }
+        } else if phase < 0.58 {
+            let p = (phase - 0.40) / 0.18 // 0 -> 1
             ZStack {
                 WalletChevronShape()
                     .fill(WalletTheme.cyan)
-                    .frame(width: 16, height: 20)
-                    .scaleEffect(x: max(0.05, 1.0 - p * 0.95), y: max(0.15, 1.0 - p * 0.8), anchor: .trailing)
-                    .opacity(max(0.0, 1.0 - p * 1.15))
+                    .frame(width: 17, height: 21)
+                    .scaleEffect(x: max(0.10, 1.0 - p * 0.90), y: max(0.50, 1.0 - p * 0.45), anchor: .center)
+                    .opacity(max(0.0, 1.0 - p * 1.45))
 
-                if p > 0.45 {
-                    let dotAlpha = (1.0 - (p - 0.45) / 0.55) * 0.45
-                    VStack(spacing: 9) {
-                        HStack(spacing: 5) {
-                            Circle().fill(WalletTheme.cyan).frame(width: 2.5, height: 2.5)
-                            Circle().fill(WalletTheme.cyan).frame(width: 2.5, height: 2.5)
-                        }
-                        HStack(spacing: 5) {
-                            Circle().fill(WalletTheme.cyan).frame(width: 2.5, height: 2.5)
-                            Circle().fill(WalletTheme.cyan).frame(width: 2.5, height: 2.5)
-                        }
-                    }
-                    .opacity(dotAlpha)
+                // Official 2 vertically stacked dots (:)
+                let dotAlpha = p < 0.5 ? (p * 2.0) : max(0.0, (1.0 - p) * 2.0)
+                VStack(spacing: 7) {
+                    Circle().fill(WalletTheme.cyan).frame(width: 3.5, height: 3.5)
+                    Circle().fill(WalletTheme.cyan).frame(width: 3.5, height: 3.5)
                 }
+                .opacity(dotAlpha)
             }
-        } else if phase < 0.81 {
+        } else if phase < 0.63 {
             Color.clear
         } else {
-            let p = (phase - 0.81) / 0.19 // 0 -> 1
-            let easeOut = 1.0 - pow(1.0 - p, 2.5)
-            let overshoot = sin(p * .pi) * 1.6
-            WalletChevronShape()
-                .fill(
-                    LinearGradient(
-                        colors: [Color(hex: 0x52F2FF), WalletTheme.cyan],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 16, height: 20)
-                .mask(alignment: .leading) {
-                    Rectangle().frame(width: max(1, 16 * easeOut), height: 22)
-                }
-                .offset(x: -2.0 * (1.0 - easeOut) + overshoot)
-                .opacity(min(1.0, p * 2.2))
+            let p = (phase - 0.63) / 0.37 // 0 -> 1
+            let easeOut = 1.0 - pow(1.0 - p, 2.6)
+            ZStack {
+                // Soft trailing cyan halo dissipating on settle
+                WalletChevronShape()
+                    .fill(WalletTheme.cyan)
+                    .frame(width: 17, height: 21)
+                    .opacity(0.30 * (1.0 - easeOut))
+                    .offset(x: 5.0 * (1.0 - easeOut))
+                    .blur(radius: 2.2)
+
+                WalletChevronShape()
+                    .fill(WalletTheme.chevronGradient)
+                    .frame(width: 17, height: 21)
+                    .mask(alignment: .leading) {
+                        Rectangle().frame(width: max(1, 18 * easeOut), height: 22)
+                    }
+                    .offset(x: -9.0 * (1.0 - easeOut))
+                    .opacity(min(1.0, p * 2.8))
+            }
         }
     }
 }
@@ -180,12 +188,14 @@ final class WalletPullToRefreshState: ObservableObject {
         }
     }
 
-    func handleLegacyOffset(minY: CGFloat, onRefresh: @escaping () -> Void) {
+    func handleLegacyOffset(minY: CGFloat, onRefresh: @escaping () -> Void) -> CGFloat {
         guard let baseline = legacyBaseline else {
             legacyBaseline = minY
-            return
+            return 0
         }
-        handleScrollOffset(minY - baseline, onRefresh: onRefresh)
+        let offset = minY - baseline
+        handleScrollOffset(offset, onRefresh: onRefresh)
+        return offset
     }
 
     func trigger(_ onRefresh: @escaping () -> Void, releasePull: CGFloat = 0) {
@@ -200,9 +210,9 @@ final class WalletPullToRefreshState: ObservableObject {
         holdOffset = max(holdHeight - releasePull, 0)
         onRefresh()
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.25) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) { [weak self] in
             guard let self, self.generation == gen else { return }
-            withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
                 self.isRefreshing = false
                 self.holdOffset = 0
             }
@@ -214,68 +224,84 @@ final class WalletPullToRefreshState: ObservableObject {
 struct WalletRefreshScrollView<Content: View>: View {
     let holdHeight: CGFloat
     let threshold: CGFloat
+    let scrollToTopTrigger: Int
+    let onScrollOffsetChange: ((CGFloat) -> Void)?
     let onRefresh: () -> Void
     let content: Content
 
     @StateObject private var state: WalletPullToRefreshState
     private let coordSpace = "walletRefreshScroll"
+    private let topAnchorID = "walletRefreshTopAnchor"
 
     init(
         holdHeight: CGFloat = 76,
         threshold: CGFloat = 78,
+        scrollToTopTrigger: Int = 0,
+        onScrollOffsetChange: ((CGFloat) -> Void)? = nil,
         onRefresh: @escaping () -> Void,
         @ViewBuilder content: () -> Content
     ) {
         self.holdHeight = holdHeight
         self.threshold = threshold
+        self.scrollToTopTrigger = scrollToTopTrigger
+        self.onScrollOffsetChange = onScrollOffsetChange
         self.onRefresh = onRefresh
         self.content = content()
         _state = StateObject(wrappedValue: WalletPullToRefreshState(holdHeight: holdHeight, threshold: threshold))
     }
 
     var body: some View {
-        Group {
-            if #available(iOS 18.0, *) {
-                ScrollView(showsIndicators: false) {
-                    scrolledContent
-                }
-                .scrollBounceBehavior(.always, axes: .vertical)
-                .onScrollGeometryChange(for: CGFloat.self) { geo in
-                    -(geo.contentOffset.y + geo.contentInsets.top)
-                } action: { _, rawOffset in
-                    state.handleScrollOffset(rawOffset, onRefresh: onRefresh)
-                }
-                .onScrollPhaseChange { oldPhase, newPhase, context in
-                    let wasInteracting = (oldPhase == .interacting || oldPhase == .tracking)
-                    let isInteracting = (newPhase == .interacting || newPhase == .tracking)
-                    let rawOffset = -(context.geometry.contentOffset.y + context.geometry.contentInsets.top)
-                    state.handlePhaseChange(
-                        wasInteracting: wasInteracting,
-                        isInteracting: isInteracting,
-                        rawOffset: rawOffset,
-                        onRefresh: onRefresh
-                    )
-                }
-            } else {
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
+        ScrollViewReader { proxy in
+            Group {
+                if #available(iOS 18.0, *) {
+                    ScrollView(showsIndicators: false) {
                         scrolledContent
                     }
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear.preference(
-                                key: WalletScrollOffsetPreferenceKey.self,
-                                value: geo.frame(in: .named(coordSpace)).minY
-                            )
-                        }
-                    )
-                }
-                .scrollBounceBehavior(.always, axes: .vertical)
-                .coordinateSpace(name: coordSpace)
-                .onPreferenceChange(WalletScrollOffsetPreferenceKey.self) { minY in
-                    DispatchQueue.main.async {
-                        state.handleLegacyOffset(minY: minY, onRefresh: onRefresh)
+                    .scrollBounceBehavior(.always, axes: .vertical)
+                    .onScrollGeometryChange(for: CGFloat.self) { geo in
+                        -(geo.contentOffset.y + geo.contentInsets.top)
+                    } action: { _, rawOffset in
+                        state.handleScrollOffset(rawOffset, onRefresh: onRefresh)
+                        onScrollOffsetChange?(rawOffset)
                     }
+                    .onScrollPhaseChange { oldPhase, newPhase, context in
+                        let wasInteracting = (oldPhase == .interacting || oldPhase == .tracking)
+                        let isInteracting = (newPhase == .interacting || newPhase == .tracking)
+                        let rawOffset = -(context.geometry.contentOffset.y + context.geometry.contentInsets.top)
+                        state.handlePhaseChange(
+                            wasInteracting: wasInteracting,
+                            isInteracting: isInteracting,
+                            rawOffset: rawOffset,
+                            onRefresh: onRefresh
+                        )
+                    }
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            scrolledContent
+                        }
+                        .background(
+                            GeometryReader { geo in
+                                Color.clear.preference(
+                                    key: WalletScrollOffsetPreferenceKey.self,
+                                    value: geo.frame(in: .named(coordSpace)).minY
+                                )
+                            }
+                        )
+                    }
+                    .scrollBounceBehavior(.always, axes: .vertical)
+                    .coordinateSpace(name: coordSpace)
+                    .onPreferenceChange(WalletScrollOffsetPreferenceKey.self) { minY in
+                        DispatchQueue.main.async {
+                            let offset = state.handleLegacyOffset(minY: minY, onRefresh: onRefresh)
+                            onScrollOffsetChange?(offset)
+                        }
+                    }
+                }
+            }
+            .onChange(of: scrollToTopTrigger) { _, _ in
+                withAnimation(.spring(response: 0.40, dampingFraction: 0.88)) {
+                    proxy.scrollTo(topAnchorID, anchor: .top)
                 }
             }
         }
@@ -292,8 +318,13 @@ struct WalletRefreshScrollView<Content: View>: View {
     }
 
     private var scrolledContent: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .offset(y: state.holdOffset)
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: 0)
+                .id(topAnchorID)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .offset(y: state.holdOffset)
     }
 }

@@ -5,6 +5,7 @@ import SwiftUI
 struct WalletConsoleView: View {
     @EnvironmentObject private var store: WalletStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("wallet_seen_stablecoin_tip") private var seenStablecoinTip = false
     @State private var jsonText = ""
     @State private var showJSON = false
     @State private var toastMsg: String?
@@ -12,6 +13,30 @@ struct WalletConsoleView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("快捷金额设置") {
+                    LabeledContent("当前总资产", value: WalletFmt.homeBalance(store.totalBalanceUSD))
+                    HStack {
+                        Text("现金 USD")
+                        Spacer()
+                        TextField("0", value: $store.data.cashUSD, format: .number)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    HStack(spacing: 8) {
+                        ForEach([0.0, 2.0, 100.0, 1000.0, 10000.0], id: \.self) { val in
+                            Button(val == 0 ? "$0" : "$\(Int(val))") {
+                                store.setCashUSD(val)
+                            }
+                            .buttonStyle(.bordered)
+                            .font(.system(size: 12))
+                        }
+                    }
+                    Button("一键清零全部资产", role: .destructive) {
+                        store.clearAllBalances()
+                        toastMsg = "已清零全部资产"
+                    }
+                }
+
                 Section("数据源状态") {
                     LabeledContent("当前数据源", value: store.liveSource)
                     Toggle("自动联网/跳价刷新", isOn: $store.liveUpdatesEnabled)
@@ -70,6 +95,10 @@ struct WalletConsoleView: View {
                             .font(.system(size: 12, design: .monospaced))
                             .frame(minHeight: 180)
                     }
+                    Button("重置首次稳定币引导提示") {
+                        seenStablecoinTip = false
+                        toastMsg = "下次切回钱包页（现金>0）将重新显示引导气泡"
+                    }
                     Button("恢复默认演示数据", role: .destructive) {
                         store.reset()
                         toastMsg = "已重置"
@@ -80,8 +109,14 @@ struct WalletConsoleView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("完成") { dismiss() }
+                    Button("完成") {
+                        store.saveNow()
+                        dismiss()
+                    }
                 }
+            }
+            .onDisappear {
+                store.saveNow()
             }
             .alert("提示", isPresented: Binding(
                 get: { toastMsg != nil },

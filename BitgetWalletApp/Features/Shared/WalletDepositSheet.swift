@@ -1,75 +1,55 @@
 import SwiftUI
 
 /// Half-screen deposit sheet matching the refer video:
-/// grabber bar, ~0.32s skeleton shimmer transition, then crypto & cash deposit cards.
+/// cyan top entrance glow that fades out, immediate text with ~0.24s muted `>` icon placeholders,
+/// then crossfades into real deposit icons.
 struct WalletDepositSheet: View {
     @EnvironmentObject private var store: WalletStore
     let onCopyAddress: () -> Void
 
-    @State private var isLoading = true
+    @State private var isLoadingIcons = true
     @State private var showReceiveQR = false
-    @State private var shimmerPhase = false
+    @State private var glowOpacity: Double = 0.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if showReceiveQR {
-                receiveDetailView
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            } else if isLoading {
-                skeletonView
-                    .transition(.opacity)
-            } else {
-                contentView
-                    .transition(.opacity)
+        ZStack(alignment: .top) {
+            // Soft cyan top edge entrance glow fading smoothly on settle
+            RadialGradient(
+                colors: [WalletTheme.cyan.opacity(0.32), WalletTheme.cyan.opacity(0.08), .clear],
+                center: .top,
+                startRadius: 10,
+                endRadius: 210
+            )
+            .frame(height: 180)
+            .opacity(glowOpacity)
+            .allowsHitTesting(false)
+
+            VStack(alignment: .leading, spacing: 0) {
+                if showReceiveQR {
+                    receiveDetailView
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    contentView
+                        .transition(.opacity)
+                }
             }
+            .padding(.horizontal, 18)
+            .padding(.top, 16)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 16)
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(WalletTheme.bg)
         .onAppear {
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
-                shimmerPhase = true
+            glowOpacity = 1.0
+            withAnimation(.easeOut(duration: 0.52)) {
+                glowOpacity = 0.0
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) {
                 withAnimation(.easeOut(duration: 0.22)) {
-                    isLoading = false
+                    isLoadingIcons = false
                 }
             }
         }
-    }
-
-    private var skeletonView: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(WalletTheme.cardSoft)
-                .frame(width: 72, height: 26)
-                .padding(.top, 6)
-
-            RoundedRectangle(cornerRadius: 6)
-                .fill(WalletTheme.cardSoft)
-                .frame(width: 58, height: 14)
-                .padding(.top, 6)
-
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(WalletTheme.cardSoft)
-                .frame(height: 76)
-
-            RoundedRectangle(cornerRadius: 6)
-                .fill(WalletTheme.cardSoft)
-                .frame(width: 44, height: 14)
-                .padding(.top, 8)
-
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(WalletTheme.cardSoft)
-                .frame(height: 92)
-
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(WalletTheme.cardSoft)
-                .frame(height: 98)
-        }
-        .opacity(shimmerPhase ? 0.55 : 1.0)
     }
 
     private var contentView: some View {
@@ -91,7 +71,7 @@ struct WalletDepositSheet: View {
                 }
             } label: {
                 depositCard(
-                    icon: "arrow.down.left.circle",
+                    iconKind: .receive,
                     title: "接收加密货币",
                     subtitle: "从其他钱包/交易所转入",
                     badge: nil
@@ -107,13 +87,13 @@ struct WalletDepositSheet: View {
 
             VStack(spacing: 12) {
                 depositCard(
-                    icon: "creditcard",
+                    iconKind: .card,
                     title: "快捷买币",
                     subtitle: "到账快，适合小额快速买入",
                     badge: "即时"
                 )
                 depositCard(
-                    icon: "building.columns",
+                    iconKind: .bank,
                     title: "银行入金",
                     subtitle: "通过 ACH/SEPA 充值 USD/EUR 并获取稳定币",
                     badge: "0-3天 低手续费"
@@ -122,12 +102,29 @@ struct WalletDepositSheet: View {
         }
     }
 
-    private func depositCard(icon: String, title: String, subtitle: String, badge: String?) -> some View {
+    private enum DepositIconKind {
+        case receive, card, bank
+    }
+
+    private func depositCard(iconKind: DepositIconKind, title: String, subtitle: String, badge: String?) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(WalletTheme.text)
-                .frame(width: 28, alignment: .center)
+            ZStack {
+                if isLoadingIcons {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(WalletTheme.cardSoft)
+                        .frame(width: 28, height: 28)
+                        .overlay {
+                            WalletChevronShape()
+                                .fill(WalletTheme.muted.opacity(0.65))
+                                .frame(width: 10, height: 13)
+                        }
+                        .transition(.opacity)
+                } else {
+                    depositIcon(iconKind)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: 30, height: 30, alignment: .center)
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
@@ -158,6 +155,35 @@ struct WalletDepositSheet: View {
         .background(WalletTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
+    @ViewBuilder
+    private func depositIcon(_ kind: DepositIconKind) -> some View {
+        switch kind {
+        case .receive:
+            Image(systemName: "arrow.down.left.circle")
+                .font(.system(size: 21, weight: .medium))
+                .foregroundStyle(WalletTheme.text)
+        case .card:
+            Image(systemName: "creditcard")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(WalletTheme.text)
+        case .bank:
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: "building.columns")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(WalletTheme.text)
+                Circle()
+                    .fill(WalletTheme.card)
+                    .frame(width: 11, height: 11)
+                    .overlay {
+                        Image(systemName: "arrow.down.left")
+                            .font(.system(size: 6.5, weight: .bold))
+                            .foregroundStyle(WalletTheme.text)
+                    }
+                    .offset(x: 3, y: 2)
+            }
+        }
+    }
+
     private var receiveDetailView: some View {
         VStack(spacing: 16) {
             HStack {
@@ -180,7 +206,6 @@ struct WalletDepositSheet: View {
                 Color.clear.frame(width: 32, height: 32)
             }
 
-            // Clean geometric placeholder QR matrix
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(WalletTheme.card)

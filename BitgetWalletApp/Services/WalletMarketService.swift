@@ -178,7 +178,8 @@ final class WalletMarketService {
     private func fetchBitgetSpot(completion: @escaping () -> Void) {
         let pairs: [(String, String)] = [
             ("BTC", "BTCUSDT"), ("ETH", "ETHUSDT"), ("BGB", "BGBUSDT"),
-            ("BNB", "BNBUSDT"), ("SOL", "SOLUSDT"), ("TRX", "TRXUSDT")
+            ("BNB", "BNBUSDT"), ("SOL", "SOLUSDT"), ("TRX", "TRXUSDT"),
+            ("POL", "POLUSDT")
         ]
         var result: [String: WalletQuoteValue] = [:]
         let lock = NSLock()

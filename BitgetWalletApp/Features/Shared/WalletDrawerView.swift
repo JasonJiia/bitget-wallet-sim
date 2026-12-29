@@ -5,13 +5,14 @@ struct WalletDrawerView: View {
     @EnvironmentObject private var store: WalletStore
     let onCopyAddress: () -> Void
     let onAddWallet: () -> Void
+    let onOpenAmountEditor: () -> Void
     let onOpenSettings: () -> Void
     let onDismiss: () -> Void
 
     private var mainItems: [(icon: String, title: String, trailing: String?)] {
         [
             ("slider.horizontal.3", "钱包管理", nil),
-            ("exclamationmark.shield", "安全中心", "\(store.data.securityBadgeCount)"),
+            ("info_shield", "安全中心", "\(store.data.securityBadgeCount)"),
             ("person", "个人主页", nil),
             ("bell", "消息", nil),
             ("person.badge.plus", "邀请中心", nil),
@@ -44,7 +45,7 @@ struct WalletDrawerView: View {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.data.emailMasked)
-                        .font(.system(size: 16.5, weight: .medium))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(WalletTheme.text)
                         .lineLimit(1)
                     Text("EVM: \(store.data.evmAddressShort)")
@@ -56,14 +57,11 @@ struct WalletDrawerView: View {
                 Button {
                     onCopyAddress()
                 } label: {
-                    ZStack {
-                        Circle()
-                            .fill(WalletTheme.card)
-                            .frame(width: 34, height: 34)
-                        Image(systemName: "doc.on.doc")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(WalletTheme.text)
-                    }
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(WalletTheme.sub)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -75,16 +73,29 @@ struct WalletDrawerView: View {
                 ForEach(mainItems, id: \.title) { item in
                     Button {
                         if item.title == "钱包管理" {
-                            onOpenSettings()
+                            onOpenAmountEditor()
                         } else {
                             onDismiss()
                         }
                     } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: item.icon)
-                                .font(.system(size: 18, weight: .regular))
-                                .foregroundStyle(WalletTheme.text)
-                                .frame(width: 24, alignment: .center)
+                            Group {
+                                if item.icon == "info_shield" {
+                                    ZStack {
+                                        Image(systemName: "shield")
+                                            .font(.system(size: 18, weight: .regular))
+                                        Text("i")
+                                            .font(.system(size: 10, weight: .semibold))
+                                            .offset(y: 0.5)
+                                    }
+                                    .foregroundStyle(WalletTheme.text)
+                                } else {
+                                    Image(systemName: item.icon)
+                                        .font(.system(size: 18, weight: .regular))
+                                        .foregroundStyle(WalletTheme.text)
+                                }
+                            }
+                            .frame(width: 24, alignment: .center)
                             Text(item.title)
                                 .font(.system(size: 16, weight: .regular))
                                 .foregroundStyle(WalletTheme.text)

@@ -160,7 +160,8 @@ struct WalletDemoData: Codable, Equatable {
                 WalletHolding(symbol: "ETH", name: "Ethereum", chain: "ETH", amount: 0, price: 1547.78, change: 0.53),
                 WalletHolding(symbol: "BGB", name: "Bitget Token", chain: "MORPH", amount: 0, price: 1.20, change: 0.30),
                 WalletHolding(symbol: "BNB", name: "BNB", chain: "BNB", amount: 0, price: 459.59, change: 0.61),
-                WalletHolding(symbol: "BTC", name: "Bitcoin", chain: "BTC", amount: 0, price: 48255.60, change: 0.20)
+                WalletHolding(symbol: "BTC", name: "Bitcoin", chain: "BTC", amount: 0, price: 48255.60, change: 0.20),
+                WalletHolding(symbol: "POL", name: "Polygon", chain: "ETH", amount: 0, price: 0.382, change: 1.24)
             ],
             marketCoins: [
                 // Hot meme / trending coins (matched verbatim to refer video)
@@ -186,6 +187,14 @@ struct WalletDemoData: Codable, Equatable {
                 WalletStockIndex(symbol: "SPX", name: "标普500", price: 7418.97, change: -0.16)
             ],
             news: [
+                WalletNewsItem(
+                    title: "以太坊核心开发者推进 Glamsterdam 升级讨论，聚焦区块效率与 Gas 机制优化",
+                    timeText: "18分钟前",
+                    category: "Crypto",
+                    tickers: [
+                        WalletNewsTicker(symbol: "ETH", price: 1547.31, change: -0.12)
+                    ]
+                ),
                 WalletNewsItem(
                     title: "Evercore ISI 预计：SpaceX 明年资本开支 2374 亿美元，增 255%",
                     timeText: "37分钟前",
@@ -224,7 +233,7 @@ struct WalletDemoData: Codable, Equatable {
                 WalletNewsItem(
                     title: "$量子猫 24 小时涨 63%，市值一度触及约 550 万美元",
                     timeText: "3小时前",
-                    category: "行情异动",
+                    category: "Meme",
                     tickers: [
                         WalletNewsTicker(symbol: "量子猫", price: 0.005299, change: 30.60)
                     ]

@@ -3,7 +3,11 @@ import Combine
 
 final class WalletStore: ObservableObject {
     @Published var data: WalletDemoData {
-        didSet { save() }
+        didSet {
+            if !suppressThrottledSave {
+                saveThrottled()
+            }
+        }
     }
     @Published var liveUpdatesEnabled: Bool = true
     @Published var liveSource: String = "历史快照"
@@ -15,12 +19,21 @@ final class WalletStore: ObservableObject {
     private var lastSavedAt: TimeInterval = 0
     private var service: WalletMarketService?
     private var flashCounter = 0
+    private var suppressThrottledSave = false
+    private var tabSyncDeadline: Date = .distantPast
+    private var tabSyncToken = 0
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         fileURL = docs.appendingPathComponent("wallet-demo-data.json")
         if let raw = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode(WalletDemoData.self, from: raw) {
+           var decoded = try? JSONDecoder().decode(WalletDemoData.self, from: raw) {
+            // One-time migration: ensure 5th default holding POL exists for older saved files.
+            if !decoded.holdings.contains(where: { $0.symbol.uppercased() == "POL" }) {
+                decoded.holdings.append(
+                    WalletHolding(symbol: "POL", name: "Polygon", chain: "ETH", amount: 0, price: 0.382, change: 1.24)
+                )
+            }
             data = decoded
         } else {
             data = WalletDemoData.makeDefault()
@@ -32,7 +45,7 @@ final class WalletStore: ObservableObject {
             self?.applyQuotes(quotes, source: source)
         }
         svc.onSyncState = { [weak self] syncing in
-            self?.isSyncing = syncing
+            self?.handleServiceSyncState(syncing)
         }
         svc.start()
     }
@@ -41,8 +54,16 @@ final class WalletStore: ObservableObject {
         service?.stop()
     }
 
+    var cashBalanceUSD: Double {
+        max(data.cashUSD, 0)
+    }
+
+    var cryptoBalanceUSD: Double {
+        data.holdings.reduce(0) { $0 + max($1.amount, 0) * max($1.price, 0) }
+    }
+
     var totalBalanceUSD: Double {
-        data.cashUSD + data.holdings.reduce(0) { $0 + $1.amount * $1.price }
+        cashBalanceUSD + cryptoBalanceUSD
     }
 
     var hasAssets: Bool {
@@ -61,17 +82,101 @@ final class WalletStore: ObservableObject {
         service?.refreshNow()
     }
 
-    func toggleFavorite(_ symbol: String) {
-        if let idx = data.marketCoins.firstIndex(where: { $0.symbol == symbol }) {
-            data.marketCoins[idx].favorite.toggle()
+    /// Official Wallet tab entry feedback: shows right-edge spinner for at least ~0.55s while syncing quotes.
+    func triggerWalletTabSync() {
+        tabSyncToken += 1
+        let token = tabSyncToken
+        tabSyncDeadline = Date().addingTimeInterval(0.55)
+        isSyncing = true
+        refreshNow()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.58) { [weak self] in
+            guard let self, self.tabSyncToken == token else { return }
+            if Date() >= self.tabSyncDeadline {
+                self.isSyncing = false
+            }
         }
     }
 
-    private func recordFlash(symbol: String, oldPrice: Double, newPrice: Double) {
-        guard abs(newPrice - oldPrice) > max(oldPrice * 0.00005, 1e-8) else { return }
-        flashCounter += 1
-        let dir = newPrice >= oldPrice ? 1 : -1
-        flashTick[symbol] = (dir: dir, seq: flashCounter)
+    private func handleServiceSyncState(_ syncing: Bool) {
+        if syncing {
+            isSyncing = true
+        } else if Date() >= tabSyncDeadline {
+            isSyncing = false
+        }
+    }
+
+    // MARK: - Balance Editing (always persists immediately via saveNow)
+
+    func setCashUSD(_ amount: Double) {
+        let clamped = max(0, amount.isFinite ? amount : 0)
+        suppressThrottledSave = true
+        data.cashUSD = clamped
+        suppressThrottledSave = false
+        saveNow()
+    }
+
+    func setHoldingAmount(symbol: String, amount: Double) {
+        let clamped = max(0, amount.isFinite ? amount : 0)
+        guard let idx = data.holdings.firstIndex(where: { $0.symbol.uppercased() == symbol.uppercased() }) else { return }
+        suppressThrottledSave = true
+        data.holdings[idx].amount = clamped
+        suppressThrottledSave = false
+        saveNow()
+    }
+
+    func setHoldingUSD(symbol: String, targetUSD: Double) {
+        let clamped = max(0, targetUSD.isFinite ? targetUSD : 0)
+        guard let idx = data.holdings.firstIndex(where: { $0.symbol.uppercased() == symbol.uppercased() }) else { return }
+        let price = data.holdings[idx].price
+        let newAmount = price > 0 ? clamped / price : 0
+        suppressThrottledSave = true
+        data.holdings[idx].amount = newAmount
+        suppressThrottledSave = false
+        saveNow()
+    }
+
+    func addHolding(symbol: String, name: String, chain: String, amount: Double, price: Double, change: Double = 0) {
+        let cleanSym = symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !cleanSym.isEmpty else { return }
+        let cleanChain = chain.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let safePrice = max(0, price.isFinite ? price : 0)
+        let safeAmount = max(0, amount.isFinite ? amount : 0)
+        suppressThrottledSave = true
+        if let idx = data.holdings.firstIndex(where: { $0.symbol.uppercased() == cleanSym }) {
+            if safePrice > 0 { data.holdings[idx].price = safePrice }
+            data.holdings[idx].amount = safeAmount
+            if !cleanChain.isEmpty { data.holdings[idx].chain = cleanChain }
+        } else {
+            data.holdings.append(
+                WalletHolding(
+                    symbol: cleanSym,
+                    name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? cleanSym : name,
+                    chain: cleanChain.isEmpty ? "ETH" : cleanChain,
+                    amount: safeAmount,
+                    price: safePrice > 0 ? safePrice : 1.0,
+                    change: change
+                )
+            )
+        }
+        suppressThrottledSave = false
+        saveNow()
+    }
+
+    func clearAllBalances() {
+        suppressThrottledSave = true
+        data.cashUSD = 0
+        for idx in data.holdings.indices {
+            data.holdings[idx].amount = 0
+        }
+        suppressThrottledSave = false
+        saveNow()
+    }
+
+    func toggleFavorite(_ symbol: String) {
+        if let idx = data.marketCoins.firstIndex(where: { $0.symbol == symbol }) {
+            data.marketCoins[idx].favorite.toggle()
+            saveNow()
+        }
     }
 
     private func applyQuotes(_ quotes: [String: WalletQuoteValue], source: String) {
@@ -96,6 +201,9 @@ final class WalletStore: ObservableObject {
             }
             if let idx = updated.marketCoins.firstIndex(where: { $0.symbol == key }) {
                 let old = updated.marketCoins[idx].price
+                if old > 0 && q.price > 0 && updated.marketCoins[idx].marketCapUSD > 0 {
+                    updated.marketCoins[idx].marketCapUSD *= (q.price / old)
+                }
                 updated.marketCoins[idx].price = q.price
                 updated.marketCoins[idx].change = q.change
                 bumpFlash("M_" + key, old: old, new: q.price)
@@ -124,10 +232,14 @@ final class WalletStore: ObservableObject {
         }
     }
 
-    private func save() {
+    private func saveThrottled() {
         let now = Date().timeIntervalSince1970
         guard now - lastSavedAt >= 1.5 else { return }
-        lastSavedAt = now
+        saveNow()
+    }
+
+    func saveNow() {
+        lastSavedAt = Date().timeIntervalSince1970
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let raw = try? encoder.encode(data) {
@@ -136,7 +248,10 @@ final class WalletStore: ObservableObject {
     }
 
     func reset() {
+        suppressThrottledSave = true
         data = WalletDemoData.makeDefault()
+        suppressThrottledSave = false
+        saveNow()
     }
 
     func exportJSON() -> String {
@@ -152,7 +267,10 @@ final class WalletStore: ObservableObject {
               let decoded = try? JSONDecoder().decode(WalletDemoData.self, from: raw) else {
             return false
         }
+        suppressThrottledSave = true
         data = decoded
+        suppressThrottledSave = false
+        saveNow()
         return true
     }
 }

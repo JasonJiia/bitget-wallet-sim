@@ -13,9 +13,9 @@ struct WalletPayView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Fixed top bar
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 2)
+                    .padding(.top, 0)
                 HStack {
                     Button(action: onOpenDrawer) {
                         RobotAvatarView(size: 36)
@@ -24,14 +24,36 @@ struct WalletPayView: View {
 
                     Spacer()
 
-                    HStack(spacing: 4) {
-                        Text("🇨🇳")
-                            .font(.system(size: 16))
+                    // Official circular-clipped region badge + chevron
+                    HStack(spacing: 5) {
+                        ZStack {
+                            Circle()
+                                .fill(Color(hex: 0xDE2910))
+                                .frame(width: 22, height: 22)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 7.5))
+                                .foregroundStyle(Color(hex: 0xFFDE00))
+                                .offset(x: -4, y: -3)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 3.5))
+                                .foregroundStyle(Color(hex: 0xFFDE00))
+                                .offset(x: 2.5, y: -5.5)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 3.5))
+                                .foregroundStyle(Color(hex: 0xFFDE00))
+                                .offset(x: 4, y: -2)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 3.5))
+                                .foregroundStyle(Color(hex: 0xFFDE00))
+                                .offset(x: 2.5, y: 1.5)
+                        }
+                        .clipShape(Circle())
                         Image(systemName: "chevron.down")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(WalletTheme.text)
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.leading, 5)
+                    .padding(.trailing, 9)
                     .frame(height: 32)
                     .background(WalletTheme.card, in: Capsule())
                 }
@@ -51,10 +73,10 @@ struct WalletPayView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 4)
 
-                    // Bitget Wallet Card Hero
+                    // Bitget Wallet Card Hero (standard ~1.58:1 proportion)
                     walletCardHero
                         .padding(.top, 24)
-                        .padding(.horizontal, 26)
+                        .padding(.horizontal, 34)
 
                     Text("笔笔消费赚资产")
                         .font(.system(size: 21, weight: .semibold))
@@ -89,7 +111,6 @@ struct WalletPayView: View {
                                 .padding(.horizontal, 10)
                                 .frame(height: 24)
                                 .background(WalletTheme.lime, in: Capsule())
-                            // Downward tail triangle
                             Path { p in
                                 p.move(to: CGPoint(x: 0, y: 0))
                                 p.addLine(to: CGPoint(x: 8, y: 0))
@@ -104,11 +125,9 @@ struct WalletPayView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
 
-                    // Shopping promo carousel
                     shoppingPromoBanner
                         .padding(.top, 26)
 
-                    // Shopping section header + preview tiles
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
                             Text("购物")
@@ -132,6 +151,7 @@ struct WalletPayView: View {
                 }
                 .padding(.bottom, 108)
             }
+            .scrollBounceBehavior(.always, axes: .vertical)
         }
         .background(WalletTheme.bg.ignoresSafeArea())
         .onReceive(flipTimer) { _ in
@@ -157,18 +177,16 @@ struct WalletPayView: View {
 
     private var walletCardHero: some View {
         ZStack(alignment: .bottomTrailing) {
-            // Card body
             ZStack {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: 0x08232E), Color(hex: 0x041117)],
+                            colors: [Color(hex: 0x062530), WalletTheme.darkCard],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
 
-                // Subtle concentric ripple arcs
                 ForEach([110.0, 155.0, 200.0, 245.0], id: \.self) { size in
                     Circle()
                         .stroke(WalletTheme.cyan.opacity(0.08), lineWidth: 1)
@@ -176,7 +194,6 @@ struct WalletPayView: View {
                         .offset(x: 40, y: 10)
                 }
 
-                // Chip & NFC waves
                 HStack(spacing: 8) {
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .fill(
@@ -195,51 +212,50 @@ struct WalletPayView: View {
                 .padding(.leading, 22)
                 .offset(y: -4)
 
-                // Center cyan chevron mark
                 WalletChevronShape()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(hex: 0x56F2FF), WalletTheme.cyan],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 44, height: 54)
+                    .fill(WalletTheme.chevronGradient)
+                    .frame(width: 46, height: 58)
 
-                // Bottom-left brand caption
-                HStack(spacing: 5) {
-                    WalletChevronShape()
-                        .fill(WalletTheme.cyan)
-                        .frame(width: 9, height: 11)
+                // Bottom-left `[>] Bitget Wallet` mark inside cyan rounded square
+                HStack(spacing: 6) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                            .fill(WalletTheme.cyan)
+                            .frame(width: 15, height: 15)
+                        WalletChevronShape()
+                            .fill(WalletTheme.darkCard)
+                            .frame(width: 7.5, height: 9.5)
+                    }
                     Text("Bitget Wallet")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.88))
+                        .foregroundStyle(Color.white.opacity(0.90))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.leading, 22)
+                .padding(.leading, 20)
                 .padding(.bottom, 16)
             }
-            .frame(height: 186)
+            .frame(height: 192)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .shadow(color: Color.black.opacity(0.18), radius: 18, y: 10)
 
-            // Rotating cashback reward badge (Gold bars <-> BTC)
+            // Rotating cashback reward badge (NO white border; switches warm gold <-> BTC orange)
             ZStack {
                 Circle()
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: 0xFFE382), Color(hex: 0xE6A82E)],
+                            colors: showBTCBadge
+                                ? [Color(hex: 0xF7A942), Color(hex: 0xE88225)]
+                                : [Color(hex: 0xFFE382), Color(hex: 0xE6A82E)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
-                    .frame(width: 52, height: 52)
-                    .overlay(Circle().stroke(.white, lineWidth: 2.5))
+                    .frame(width: 50, height: 50)
                     .shadow(color: Color.black.opacity(0.16), radius: 8, y: 4)
 
                 if showBTCBadge {
                     Text("₿")
-                        .font(.system(size: 26, weight: .black))
+                        .font(.system(size: 25, weight: .black))
                         .foregroundStyle(.white)
                         .transition(.scale.combined(with: .opacity))
                 } else {
@@ -254,7 +270,7 @@ struct WalletPayView: View {
                 }
             }
             .rotation3DEffect(.degrees(showBTCBadge ? 360 : 0), axis: (x: 0, y: 1, z: 0))
-            .offset(x: 14, y: 12)
+            .offset(x: 12, y: 12)
         }
     }
 
@@ -269,8 +285,8 @@ struct WalletPayView: View {
                     .foregroundStyle(WalletTheme.sub)
                     .lineLimit(2)
                 HStack(spacing: 4) {
-                    Capsule().fill(promoIndex == 0 ? WalletTheme.text : WalletTheme.muted.opacity(0.45)).frame(width: 12, height: 3)
-                    Capsule().fill(promoIndex == 1 ? WalletTheme.text : WalletTheme.muted.opacity(0.45)).frame(width: 6, height: 3)
+                    Capsule().fill(promoIndex == 0 ? WalletTheme.text : WalletTheme.muted.opacity(0.45)).frame(width: 12, height: 2.5)
+                    Capsule().fill(promoIndex == 1 ? WalletTheme.text : WalletTheme.muted.opacity(0.45)).frame(width: 6, height: 2.5)
                 }
                 .padding(.top, 2)
             }

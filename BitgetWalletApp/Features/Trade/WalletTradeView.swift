@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct WalletTradeView: View {
     @EnvironmentObject private var store: WalletStore
@@ -7,6 +8,7 @@ struct WalletTradeView: View {
 
     @State private var mode = "闪兑"
     @State private var amountText = ""
+    @State private var limitPriceText = ""
     @State private var payToken = "选择币种"
     @State private var receiveToken = "ETH"
     @State private var showPullHint = false
@@ -14,6 +16,8 @@ struct WalletTradeView: View {
     @State private var showPills = false
     @State private var klineExpanded = false
     @State private var chevronFlow = false
+    @State private var lastPullToggleAt: TimeInterval = 0
+    @State private var legacyTradeBaseY: CGFloat?
 
     private var numericAmount: Double {
         Double(amountText.trimmingCharacters(in: .whitespaces)) ?? 0
@@ -27,25 +31,33 @@ struct WalletTradeView: View {
         store.holding(symbol: receiveToken)?.price ?? store.coin(symbol: receiveToken)?.price ?? 1547.78
     }
 
+    private var payBalanceText: String {
+        guard payToken != "选择币种" else { return "0.00" }
+        if payToken == "USDT" || payToken == "USDC" {
+            return WalletFmt.amount(store.cashBalanceUSD)
+        }
+        return WalletFmt.amount(store.holding(symbol: payToken)?.amount ?? 0)
+    }
+
     private var estimatedReceive: String {
         guard canTrade, receivePrice > 0 else { return "--" }
-        let payPrice: Double = payToken == "USDT" ? 1.0 : (store.holding(symbol: payToken)?.price ?? 1.0)
+        let payPrice: Double = (payToken == "USDT" || payToken == "USDC") ? 1.0 : (store.holding(symbol: payToken)?.price ?? 1.0)
         let out = (numericAmount * payPrice) / receivePrice
         return String(format: "%.5f", out)
     }
 
     private var estimatedUSD: String {
         guard numericAmount > 0, payToken != "选择币种" else { return "$0.00" }
-        let payPrice: Double = payToken == "USDT" ? 1.0 : (store.holding(symbol: payToken)?.price ?? 1.0)
-        return WalletFmt.usdPrice(numericAmount * payPrice)
+        let payPrice: Double = (payToken == "USDT" || payToken == "USDC") ? 1.0 : (store.holding(symbol: payToken)?.price ?? 1.0)
+        return WalletFmt.holdingValue(numericAmount * payPrice)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             // Fixed top bar
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 2)
+                    .padding(.top, 0)
                 HStack(spacing: 12) {
                     Button(action: onOpenDrawer) {
                         RobotAvatarView(size: 36)
@@ -57,7 +69,12 @@ struct WalletTradeView: View {
                     HStack(spacing: 20) {
                         ForEach(["闪兑", "限价"], id: \.self) { item in
                             Button {
-                                mode = item
+                                withAnimation(.easeOut(duration: 0.2)) {
+                                    mode = item
+                                    if item == "限价" && limitPriceText.isEmpty {
+                                        limitPriceText = String(format: "%.2f", receivePrice)
+                                    }
+                                }
                             } label: {
                                 Text(item)
                                     .font(.system(size: 17, weight: mode == item ? .semibold : .regular))
@@ -70,11 +87,11 @@ struct WalletTradeView: View {
                     Spacer()
 
                     HStack(spacing: 14) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 18))
+                        Image(systemName: "slider.vertical.3")
+                            .font(.system(size: 17, weight: .regular))
                             .foregroundStyle(WalletTheme.text)
-                        Image(systemName: "list.bullet.rectangle")
-                            .font(.system(size: 18))
+                        Image(systemName: "doc.text")
+                            .font(.system(size: 17, weight: .regular))
                             .foregroundStyle(WalletTheme.text)
                     }
                 }
@@ -83,78 +100,16 @@ struct WalletTradeView: View {
             .padding(.bottom, 10)
             .background(WalletTheme.bg)
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    // Expanding pull-down K-line hint (appears ~0.3s after entering Trade tab)
-                    if showPullHint {
-                        Button {
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
-                                klineExpanded.toggle()
-                            }
-                        } label: {
-                            VStack(spacing: 3) {
-                                VStack(spacing: -5) {
-                                    ForEach(0..<3, id: \.self) { i in
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 9, weight: .bold))
-                                            .foregroundStyle(WalletTheme.cyan.opacity(chevronFlow ? (0.35 + Double(i) * 0.32) : (0.95 - Double(i) * 0.25)))
-                                    }
-                                }
-                                Text(klineExpanded ? "收起K线" : "下拉展开K线")
-                                    .font(.system(size: 11.5, weight: .regular))
-                                    .foregroundStyle(WalletTheme.sub)
-                            }
-                            .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.plain)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
-
-                    if klineExpanded {
-                        inlineMiniKline
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 12)
-                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                    }
-
-                    // Swap cards stack
-                    ZStack {
-                        VStack(spacing: 10) {
-                            sellCard
-                            buyCard
-                        }
-                        swapDividerButton
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-
-                    // Primary Trade CTA button (faded cyan disabled state when empty)
-                    Button {
-                        // Demo simulator confirmation
-                    } label: {
-                        Text("交易")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(canTrade ? WalletTheme.text : WalletTheme.sub)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(canTrade ? WalletTheme.ctaBg : WalletTheme.ctaDisabledBg, in: Capsule())
-                    }
-                    .disabled(!canTrade)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 20)
-                }
-                .padding(.bottom, 160)
-            }
+            tradeScrollBody
 
             Spacer(minLength: 0)
         }
         .overlay(alignment: .bottom) {
-            // 3 floating quick pills sitting right above the floating tab bar
             if showPills {
                 HStack(spacing: 10) {
-                    tradeQuickPill(icon: "scale.3d", title: "合约")
-                    tradeQuickPill(icon: "chart.bar", title: "股票")
-                    tradeQuickPill(icon: "sparkle", title: "预测")
+                    tradeQuickPill(kind: "scale", title: "合约")
+                    tradeQuickPill(kind: "stock", title: "股票")
+                    tradeQuickPill(kind: "sparkle", title: "预测")
                 }
                 .padding(.bottom, 82)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -162,19 +117,142 @@ struct WalletTradeView: View {
         }
         .background(WalletTheme.bg.ignoresSafeArea())
         .onAppear {
-            withAnimation(.easeOut(duration: 0.28).delay(0.18)) {
+            withAnimation(.easeOut(duration: 0.28).delay(0.16)) {
                 showPullHint = true
             }
-            withAnimation(.spring(response: 0.36, dampingFraction: 0.80).delay(0.32)) {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.82).delay(0.30)) {
                 showCrossChainLabel = true
             }
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.82).delay(0.24)) {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.82).delay(0.22)) {
                 showPills = true
             }
-            withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+            withAnimation(.easeInOut(duration: 0.72).repeatForever(autoreverses: true)) {
                 chevronFlow = true
             }
         }
+    }
+
+    @ViewBuilder
+    private var tradeScrollBody: some View {
+        if #available(iOS 18.0, *) {
+            ScrollView(showsIndicators: false) {
+                tradeStackContent
+            }
+            .scrollBounceBehavior(.always, axes: .vertical)
+            .onScrollGeometryChange(for: CGFloat.self) { geo in
+                -(geo.contentOffset.y + geo.contentInsets.top)
+            } action: { _, rawOffset in
+                handlePullGesture(rawOffset)
+            }
+        } else {
+            ScrollView(showsIndicators: false) {
+                tradeStackContent
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear.preference(
+                                key: WalletScrollOffsetPreferenceKey.self,
+                                value: geo.frame(in: .named("tradeScroll")).minY
+                            )
+                        }
+                    )
+            }
+            .scrollBounceBehavior(.always, axes: .vertical)
+            .coordinateSpace(name: "tradeScroll")
+            .onPreferenceChange(WalletScrollOffsetPreferenceKey.self) { minY in
+                DispatchQueue.main.async {
+                    if let base = legacyTradeBaseY {
+                        handlePullGesture(minY - base)
+                    } else {
+                        legacyTradeBaseY = minY
+                    }
+                }
+            }
+        }
+    }
+
+    private func handlePullGesture(_ offset: CGFloat) {
+        guard offset > 44 else { return }
+        let now = Date().timeIntervalSince1970
+        guard now - lastPullToggleAt > 0.75 else { return }
+        lastPullToggleAt = now
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.84)) {
+            klineExpanded.toggle()
+        }
+    }
+
+    private var tradeStackContent: some View {
+        VStack(spacing: 0) {
+            if showPullHint {
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+                        klineExpanded.toggle()
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        VStack(spacing: -4) {
+                            ForEach(0..<3, id: \.self) { i in
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .foregroundStyle(
+                                        WalletTheme.cyan.opacity(
+                                            chevronFlow
+                                                ? (0.30 + Double(i) * 0.34)
+                                                : (0.98 - Double(i) * 0.28)
+                                        )
+                                    )
+                            }
+                        }
+                        Text(klineExpanded ? "收起K线" : "下拉展开K线")
+                            .font(.system(size: 11.5, weight: .regular))
+                            .foregroundStyle(WalletTheme.sub)
+                    }
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            if klineExpanded {
+                inlineMiniKline
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+
+            // Swap cards stack with centered symmetric `支持跨链` pill directly on the gap seam
+            VStack(spacing: 0) {
+                sellCard
+                swapDividerButton
+                    .padding(.vertical, -13)
+                    .zIndex(3)
+                buyCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+
+            if mode == "限价" {
+                limitPriceRow
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            Button {
+                // Demo simulator action
+            } label: {
+                Text("交易")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(canTrade ? WalletTheme.text : WalletTheme.sub)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(canTrade ? WalletTheme.ctaBg : WalletTheme.ctaDisabledBg, in: Capsule())
+            }
+            .disabled(!canTrade)
+            .padding(.horizontal, 16)
+            .padding(.top, 20)
+        }
+        .padding(.bottom, 160)
     }
 
     private var sellCard: some View {
@@ -189,8 +267,10 @@ struct WalletTradeView: View {
                     HStack(spacing: 6) {
                         if payToken == "选择币种" {
                             ZStack {
-                                Circle().fill(WalletTheme.muted.opacity(0.45)).frame(width: 24, height: 24)
-                                WalletChevronShape().fill(.white).frame(width: 8, height: 10)
+                                Circle().fill(WalletTheme.muted.opacity(0.35)).frame(width: 24, height: 24)
+                                WalletChevronShape()
+                                    .fill(WalletTheme.placeholderZero)
+                                    .frame(width: 8, height: 10)
                             }
                         } else {
                             WalletTokenIcon(symbol: payToken, size: 24)
@@ -207,7 +287,7 @@ struct WalletTradeView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "wallet.bifold")
                         .font(.system(size: 11))
-                    Text("0.00")
+                    Text(payBalanceText)
                         .font(.system(size: 13))
                         .monospacedDigit()
                 }
@@ -217,10 +297,10 @@ struct WalletTradeView: View {
             VStack(spacing: 6) {
                 TextField("0", text: $amountText)
                     .keyboardType(.decimalPad)
-                    .font(.system(size: 36, weight: .semibold))
+                    .font(.system(size: 38, weight: .semibold))
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(numericAmount > 0 ? WalletTheme.text : WalletTheme.muted)
+                    .foregroundStyle(numericAmount > 0 ? WalletTheme.text : WalletTheme.placeholderZero)
 
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.up.arrow.down")
@@ -244,6 +324,7 @@ struct WalletTradeView: View {
                 Button("BTC") { receiveToken = "BTC" }
                 Button("SOL") { receiveToken = "SOL" }
                 Button("BNB") { receiveToken = "BNB" }
+                Button("POL") { receiveToken = "POL" }
             } label: {
                 HStack(spacing: 8) {
                     WalletTokenIcon(symbol: receiveToken, chain: receiveToken, size: 32)
@@ -271,29 +352,48 @@ struct WalletTradeView: View {
         .background(WalletTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    private var limitPriceRow: some View {
+        HStack {
+            Text("目标限价 (USD)")
+                .font(.system(size: 13, weight: .regular))
+                .foregroundStyle(WalletTheme.sub)
+            Spacer()
+            TextField("0.00", text: $limitPriceText)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .font(.system(size: 15, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(WalletTheme.text)
+                .frame(width: 110)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 44)
+        .background(WalletTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    /// Always horizontally centered on the vertical seam between sell & buy cards; expands symmetrically.
     private var swapDividerButton: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: showCrossChainLabel ? 6 : 0) {
             ZStack {
                 Circle()
                     .fill(.white)
-                    .frame(width: 38, height: 38)
-                    .shadow(color: Color.black.opacity(0.06), radius: 6, y: 2)
+                    .frame(width: 32, height: 32)
+                    .overlay(Circle().stroke(WalletTheme.bg, lineWidth: 2))
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundStyle(WalletTheme.text)
             }
             if showCrossChainLabel {
-                Text("支持跨链交易")
+                Text("支持跨链")
                     .font(.system(size: 11.5, weight: .regular))
                     .foregroundStyle(WalletTheme.chipCyanText)
-                    .padding(.leading, 6)
-                    .padding(.trailing, 10)
-                    .transition(.move(edge: .leading).combined(with: .opacity))
+                    .padding(.trailing, 8)
+                    .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .leading)))
             }
         }
-        .frame(height: 38)
+        .padding(.horizontal, showCrossChainLabel ? 4 : 0)
+        .frame(height: 34)
         .background(showCrossChainLabel ? WalletTheme.chipCyanBg : Color.clear, in: Capsule())
-        .offset(x: showCrossChainLabel ? 42 : 0, y: 36)
     }
 
     private var inlineMiniKline: some View {
@@ -326,10 +426,19 @@ struct WalletTradeView: View {
         .background(WalletTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    private func tradeQuickPill(icon: String, title: String) -> some View {
+    private func tradeQuickPill(kind: String, title: String) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon)
-                .font(.system(size: 12, weight: .medium))
+            Group {
+                if kind == "scale" {
+                    ContractScaleIcon(color: WalletTheme.text, size: 13)
+                } else if kind == "stock" {
+                    Image(systemName: "chart.bar.doc.horizontal")
+                        .font(.system(size: 12, weight: .medium))
+                } else {
+                    Image(systemName: "sparkle")
+                        .font(.system(size: 12, weight: .medium))
+                }
+            }
             Text(title)
                 .font(.system(size: 13, weight: .regular))
         }

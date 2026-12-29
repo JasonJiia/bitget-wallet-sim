@@ -24,9 +24,9 @@ struct WalletMarketView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Fixed top bar
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 2)
+                    .padding(.top, 0)
                 HStack(spacing: 10) {
                     Button(action: onOpenDrawer) {
                         RobotAvatarView(size: 36)
@@ -49,9 +49,7 @@ struct WalletMarketView: View {
                     }
                     .buttonStyle(.plain)
 
-                    Image(systemName: "sparkles.rectangle.stack")
-                        .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(WalletTheme.text)
+                    WalletAIScanIcon(color: WalletTheme.text, size: 20)
                         .frame(width: 32, height: 32)
                 }
                 .padding(.horizontal, 16)
@@ -79,20 +77,20 @@ struct WalletMarketView: View {
         .background(WalletTheme.bg.ignoresSafeArea())
     }
 
-    // MARK: - Overview Dual Cards
+    // MARK: - Overview Dual Cards (left-aligned chevron + 2-line left-aligned rows)
 
     private var overviewCards: some View {
         HStack(spacing: 12) {
             // Left: Crypto Market + Fear/Greed Gauge
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
+                HStack(spacing: 4) {
                     Text("加密行情")
                         .font(.system(size: 14.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
-                    Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(WalletTheme.muted)
+                    Spacer()
                 }
 
                 FearGreedGaugeView(
@@ -102,51 +100,50 @@ struct WalletMarketView: View {
                 .frame(height: 62)
                 .frame(maxWidth: .infinity)
 
-                VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 9) {
                     miniCoinRow(symbol: "BTC")
                     miniCoinRow(symbol: "ETH")
                 }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(WalletTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             // Right: Stock Indices
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
+                HStack(spacing: 4) {
                     Text("股票行情")
                         .font(.system(size: 14.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
-                    Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(WalletTheme.muted)
+                    Spacer()
                 }
 
-                VStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 11) {
                     ForEach(store.data.stockIndices) { idx in
-                        HStack(alignment: .top, spacing: 8) {
-                            WalletTokenIcon(symbol: idx.symbol, size: 22)
-                            VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                WalletTokenIcon(symbol: idx.symbol, size: 18)
                                 Text(idx.name)
                                     .font(.system(size: 12.5, weight: .medium))
                                     .foregroundStyle(WalletTheme.text)
                                     .lineLimit(1)
-                                HStack(spacing: 4) {
-                                    Text(WalletFmt.plainIndex(idx.price))
-                                        .font(.system(size: 11))
-                                        .monospacedDigit()
-                                        .foregroundStyle(WalletTheme.text)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.75)
-                                    Text(WalletFmt.percent(idx.change))
-                                        .font(.system(size: 10.5, weight: .regular))
-                                        .monospacedDigit()
-                                        .foregroundStyle(idx.change >= 0 ? WalletTheme.up : WalletTheme.down)
-                                        .lineLimit(1)
-                                }
                             }
-                            Spacer(minLength: 0)
+                            HStack(spacing: 5) {
+                                Text(WalletFmt.plainIndex(idx.price))
+                                    .font(.system(size: 11.5))
+                                    .monospacedDigit()
+                                    .foregroundStyle(WalletTheme.sub)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Text(WalletFmt.percent(idx.change))
+                                    .font(.system(size: 11, weight: .regular))
+                                    .monospacedDigit()
+                                    .foregroundStyle(idx.change >= 0 ? WalletTheme.up : WalletTheme.down)
+                                    .lineLimit(1)
+                            }
                         }
                     }
                 }
@@ -164,33 +161,37 @@ struct WalletMarketView: View {
         let h = store.holding(symbol: symbol)
         let price = h?.price ?? 0
         let chg = h?.change ?? 0
-        return HStack(spacing: 6) {
-            WalletTokenIcon(symbol: symbol, size: 18)
-            Text(symbol)
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(WalletTheme.text)
-            Spacer(minLength: 2)
-            VStack(alignment: .trailing, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                WalletTokenIcon(symbol: symbol, size: 18)
+                Text(symbol)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(WalletTheme.text)
+            }
+            HStack(spacing: 5) {
                 Text(WalletFmt.usdPrice(price))
                     .font(.system(size: 11, weight: .regular))
                     .monospacedDigit()
-                    .foregroundStyle(WalletTheme.text)
+                    .foregroundStyle(WalletTheme.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(WalletFmt.percent(chg))
-                    .font(.system(size: 10.5, weight: .regular))
+                    .font(.system(size: 11, weight: .regular))
                     .monospacedDigit()
                     .foregroundStyle(chg >= 0 ? WalletTheme.up : WalletTheme.down)
+                    .lineLimit(1)
             }
         }
     }
 
-    // MARK: - 4 Horizontal Category Pills
+    // MARK: - 4 Horizontal Category Pills (pastel circle + dark black glyph)
 
     private var categoryPillsRow: some View {
-        let pills: [(title: String, icon: String, tint: Color, bg: Color)] = [
-            ("代币", "b.circle.fill", Color(hex: 0x3D8BF5), Color(hex: 0xEAF2FF)),
-            ("股票", "chart.bar.fill", Color(hex: 0xE29F12), Color(hex: 0xFFF7E0)),
-            ("合约", "scale.3d", Color(hex: 0x0AA8B8), Color(hex: 0xE6F9FA)),
-            ("预测市场", "sparkle", Color(hex: 0x8A63E6), Color(hex: 0xF2ECFF))
+        let pills: [(title: String, kind: String, bg: Color)] = [
+            ("代币", "b", Color(hex: 0xEAF2FF)),
+            ("股票", "bar", Color(hex: 0xFFF7E0)),
+            ("合约", "scale", Color(hex: 0xE6F9FA)),
+            ("预测市场", "sparkle", Color(hex: 0xF2ECFF))
         ]
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
@@ -198,9 +199,7 @@ struct WalletMarketView: View {
                     HStack(spacing: 6) {
                         ZStack {
                             Circle().fill(pill.bg).frame(width: 22, height: 22)
-                            Image(systemName: pill.icon)
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(pill.tint)
+                            pillGlyph(pill.kind)
                         }
                         Text(pill.title)
                             .font(.system(size: 13, weight: .regular))
@@ -212,6 +211,26 @@ struct WalletMarketView: View {
                 }
             }
             .padding(.horizontal, 16)
+        }
+    }
+
+    @ViewBuilder
+    private func pillGlyph(_ kind: String) -> some View {
+        switch kind {
+        case "b":
+            Text("₿")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(WalletTheme.text)
+        case "bar":
+            Image(systemName: "chart.bar.fill")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(WalletTheme.text)
+        case "scale":
+            ContractScaleIcon(color: WalletTheme.text, size: 12)
+        default:
+            Image(systemName: "sparkle")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(WalletTheme.text)
         }
     }
 
@@ -315,7 +334,10 @@ struct FearGreedGaugeView: View {
             let w = geo.size.width
             let radius = min(w * 0.44, 48.0)
             let center = CGPoint(x: w / 2, y: radius + 6)
-            let clamped = Double(max(0, min(100, value))) / 100.0
+            let clampedInt = max(0, min(100, value))
+            let clamped = Double(clampedInt) / 100.0
+            let segmentIdx = min(4, max(0, clampedInt / 20))
+            let activeColor = colors[segmentIdx]
             let angleRad = Double.pi * (1.0 - clamped)
             let dotX = center.x + CGFloat(cos(angleRad)) * radius
             let dotY = center.y - CGFloat(sin(angleRad)) * radius
@@ -336,11 +358,11 @@ struct FearGreedGaugeView: View {
                     .stroke(colors[i], style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
                 }
 
-                // Indicator dot
+                // Active-segment-tinted ring around white indicator dot
                 Circle()
                     .fill(.white)
                     .frame(width: 11, height: 11)
-                    .overlay(Circle().stroke(WalletTheme.text, lineWidth: 2.5))
+                    .overlay(Circle().stroke(activeColor, lineWidth: 2.5))
                     .position(x: dotX, y: dotY)
 
                 VStack(spacing: 1) {
