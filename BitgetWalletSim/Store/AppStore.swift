@@ -15,6 +15,7 @@ final class AppStore: ObservableObject {
 
     private var timer: Timer?
     private var marketService: MarketDataService?
+    private var lastSavedAt: TimeInterval = 0
     private let fileURL: URL
 
     init() {
@@ -85,6 +86,12 @@ final class AppStore: ObservableObject {
     }
 
     private func save() {
+        // Live quote ticks mutate `data` every 1.5s; throttle disk writes to avoid churn.
+        let now = Date().timeIntervalSince1970
+        if now - lastSavedAt < 1.5 {
+            return
+        }
+        lastSavedAt = now
         do {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
