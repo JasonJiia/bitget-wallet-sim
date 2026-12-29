@@ -248,56 +248,81 @@ final class MarketDataService {
         let lock = NSLock()
         let inner = DispatchGroup()
 
-        inner.enter()
-        getJSON("https://api.bitget.com/api/v2/spot/market/tickers") { json in
-            defer { inner.leave() }
-            guard let obj = json as? [String: Any],
-                  let rows = obj["data"] as? [[String: Any]] else { return }
-            var map: [String: QuoteValue] = [:]
-            for row in rows {
-                guard let symbol = row["symbol"] as? String,
-                      let price = self.toDouble(row["lastPr"]), price > 0 else { continue }
-                let change = (self.toDouble(row["change24h"]) ?? 0) * 100
-                map[symbol] = QuoteValue(price: price, change: change)
-            }
+        // Single-symbol endpoints keep mobile data usage tiny (~0.5 KB each instead of ~1.1 MB all-tickers).
+        let add: (String, QuoteValue) -> Void = { key, quote in
             lock.lock()
-            for key in Self.cryptoKeys {
-                if let quote = map[key + "USDT"] {
-                    result[key] = quote
-                }
-            }
-            if let usdc = map["USDCUSDT"] {
-                result["USDC"] = usdc
-            }
-            result["USDT"] = QuoteValue(price: 1.0, change: 0.0)
-            if let spot = map[request.spotKey.uppercased()] {
-                result["SPOT"] = spot
-            }
+            result[key] = quote
             lock.unlock()
         }
 
-        inner.enter()
-        getJSON("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES") { json in
-            defer { inner.leave() }
-            guard let obj = json as? [String: Any],
-                  let rows = obj["data"] as? [[String: Any]] else { return }
-            var map: [String: QuoteValue] = [:]
-            for row in rows {
-                guard let symbol = row["symbol"] as? String,
-                      let price = self.toDouble(row["lastPr"]), price > 0 else { continue }
-                let change = (self.toDouble(row["change24h"]) ?? 0) * 100
-                map[symbol] = QuoteValue(price: price, change: change)
-            }
-            lock.lock()
-            for key in Self.cryptoPerpOnlyKeys {
-                if let quote = map[key + "USDT"] {
-                    result[key] = quote
+        func fetchTickers(urlString: String, keyForSymbol: @escaping (String) -> String) {
+            inner.enter()
+            getJSON(urlString) { [weak self] json in
+                defer { inner.leave() }
+                guard let self, let obj = json as? [String: Any] else { return }
+                var rows: [[String: Any]] = []
+                if let arr = obj["data"] as? [[String: Any]] {
+                    rows = arr
+                } else if let one = obj["data"] as? [String: Any] {
+                    rows = [one]
+                }
+                for row in rows {
+                    guard let symbol = row["symbol"] as? String,
+                          let price = self.toDouble(row["lastPr"]), price > 0 else { continue }
+                    let change = (self.toDouble(row["change24h"]) ?? 0) * 100
+                    let key = keyForSymbol(symbol)
+                    if !key.isEmpty {
+                        add(key, QuoteValue(price: price, change: change))
+                    }
                 }
             }
-            if let contract = map[request.contractSymbol.uppercased()] {
-                result["CONTRACT"] = contract
+        }
+
+        // Spot tickers
+        var spotKeyMap: [String: String] = [:]
+        var spotSymbols: [String] = []
+        for key in Self.cryptoKeys {
+            let sym = key + "USDT"
+            if spotKeyMap[sym] == nil {
+                spotKeyMap[sym] = key
+                spotSymbols.append(sym)
             }
-            lock.unlock()
+        }
+        if spotKeyMap["USDCUSDT"] == nil {
+            spotKeyMap["USDCUSDT"] = "USDC"
+            spotSymbols.append("USDCUSDT")
+        }
+        let spotPair = request.spotKey.uppercased()
+        if !spotPair.isEmpty, spotKeyMap[spotPair] == nil {
+            spotKeyMap[spotPair] = "SPOT"
+            spotSymbols.append(spotPair)
+        }
+        for sym in spotSymbols {
+            fetchTickers(urlString: "https://api.bitget.com/api/v2/spot/market/tickers?symbol=\(sym)") { symbol in
+                spotKeyMap[symbol] ?? ""
+            }
+        }
+        add("USDT", QuoteValue(price: 1.0, change: 0.0))
+
+        // USDT-M single tickers (VVV is only available as a perpetual; plus the contract pair)
+        var futKeyMap: [String: String] = [:]
+        var futSymbols: [String] = []
+        for key in Self.cryptoPerpOnlyKeys {
+            let sym = key + "USDT"
+            if futKeyMap[sym] == nil {
+                futKeyMap[sym] = key
+                futSymbols.append(sym)
+            }
+        }
+        let contractPair = request.contractSymbol.uppercased()
+        if !contractPair.isEmpty, futKeyMap[contractPair] == nil {
+            futKeyMap[contractPair] = "CONTRACT"
+            futSymbols.append(contractPair)
+        }
+        for sym in futSymbols {
+            fetchTickers(urlString: "https://api.bitget.com/api/v2/mix/market/ticker?symbol=\(sym)&productType=USDT-FUTURES") { symbol in
+                futKeyMap[symbol] ?? ""
+            }
         }
 
         inner.notify(queue: .main) { [weak self] in
