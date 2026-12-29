@@ -5,14 +5,14 @@ struct AssetsView: View {
     let onOpenConsole: () -> Void
     @State private var filter = "全部"
     @State private var fundsAction: FundsAction?
-    @StateObject private var refreshState = PullToRefreshState()
 
     private let filters = ["全部", "加密货币", "股票"]
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        BitgetRefreshScrollView(holdHeight: 60, threshold: 60, onRefresh: {
+            store.refreshNow()
+        }) {
             VStack(alignment: .leading, spacing: 0) {
-                ScrollOffsetMarker(space: "assetsScroll")
                 header
                 valueBlock
                 hintRow
@@ -21,23 +21,7 @@ struct AssetsView: View {
                 holdingsSection
             }
             .padding(.bottom, 100)
-            .offset(y: refreshState.isRefreshing ? 64 : 0)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
         }
-        .coordinateSpace(name: "assetsScroll")
-        .overlay(alignment: .top) {
-            BitgetRefreshIndicator(
-                pull: refreshState.pull,
-                isRefreshing: refreshState.isRefreshing
-            )
-            .padding(.top, 58)
-        }
-        .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
-            refreshState.handle(minY: minY) {
-                store.refreshNow()
-            }
-        }
-        .background(Theme.bg)
         .sheet(item: $fundsAction) { action in
             FundsSheet(action: action)
                 .environmentObject(store)

@@ -14,7 +14,6 @@ struct MarketView: View {
     @State private var commodityTab = "全部"
     @State private var detailAsset: DemoAsset?
     @State private var showSearch = false
-    @StateObject private var refreshState = PullToRefreshState()
 
     private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
     private let filterPills = ["加密货币", "股票", "商品", "链上", "工具", "财经日历"]
@@ -26,32 +25,17 @@ struct MarketView: View {
     private let watchStockSymbols = ["QQQ", "MU", "NVDA", "ANT"]
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        BitgetRefreshScrollView(holdHeight: 58, threshold: 60, onRefresh: {
+            store.refreshNow()
+        }) {
             VStack(alignment: .leading, spacing: 0) {
-                ScrollOffsetMarker(space: "marketScroll")
                 topBar
                 topTabsBar
                 pageContent
             }
             .padding(.top, 6)
             .padding(.bottom, 100)
-            .offset(y: refreshState.isRefreshing ? 60 : 0)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
         }
-        .coordinateSpace(name: "marketScroll")
-        .overlay(alignment: .top) {
-            BitgetRefreshIndicator(
-                pull: refreshState.pull,
-                isRefreshing: refreshState.isRefreshing
-            )
-            .padding(.top, 58)
-        }
-        .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
-            refreshState.handle(minY: minY) {
-                store.refreshNow()
-            }
-        }
-        .background(Theme.bg)
         .sheet(isPresented: $showSearch) {
             SearchView()
                 .environmentObject(store)

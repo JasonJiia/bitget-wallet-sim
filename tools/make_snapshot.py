@@ -246,6 +246,54 @@ for key, ysym in yahoo_spark.items():
     print(f"  spark {key}: {'ok ' + str(len(spark.get(key, [])))}" if got else f"  spark {key}: none")
     time.sleep(0.25)
 
+# ---------------------------------------------------------------- Official-source overrides (Bitget tokenized stocks + gold perp)
+print("Official Bitget sources for stocks/gold ...", flush=True)
+for key, sym in [("NVDA", "RNVDAUSDT"), ("ANT", "RANTUSDT"), ("TSLA", "RTSLAUSDT"),
+                 ("QQQ", "RQQQUSDT"), ("SPY", "RSPYUSDT"), ("AAPL", "RAAPLUSDT")]:
+    try:
+        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/tickers?symbol={sym}"))
+        row = (d.get("data") or [None])[0]
+        if isinstance(row, dict):
+            price = fnum(row.get("lastPr"))
+            chg = fnum(row.get("change24h"))
+            if price and price > 0:
+                put(key, price, (chg or 0) * 100)
+                print(f"  {key} <- {sym} {price} {(chg or 0) * 100:.2f}%")
+    except Exception as e:
+        print(f"  rstock {key} FAILED: {e}")
+
+try:
+    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/ticker?symbol=XAUUSDT&productType=USDT-FUTURES"))
+    row = (d.get("data") or [None])[0]
+    if isinstance(row, dict):
+        price = fnum(row.get("lastPr"))
+        chg = (fnum(row.get("change24h")) or 0) * 100
+        if price and price > 0:
+            for k2 in ("XAU", "XAUT", "XAUUSDT", "XAUUSD"):
+                put(k2, price, chg)
+            print(f"  XAU <- XAUUSDT perp {price} {chg:.2f}%")
+except Exception as e:
+    print(f"  xau FAILED: {e}")
+
+# Tokenized stock / gold sparklines from Bitget candles
+for key, sym in [("NVDA", "RNVDAUSDT"), ("ANT", "RANTUSDT")]:
+    try:
+        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}&granularity=1min&limit=240"))
+        closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+        if closes:
+            spark[key] = downsample(closes, 120)
+            print(f"  spark {key} <- {sym} {len(spark[key])}")
+    except Exception as e:
+        print(f"  spark {key} FAILED: {e}")
+try:
+    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/candles?symbol=XAUUSDT&productType=USDT-FUTURES&granularity=1m&limit=240"))
+    closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+    if closes:
+        spark["XAU"] = downsample(closes, 120)
+        print(f"  spark XAU <- XAUUSDT perp {len(spark['XAU'])}")
+except Exception as e:
+    print(f"  spark XAU FAILED: {e}")
+
 # Always keep USDT stable reference if missing
 if "USDT" not in quotes:
     put("USDT", 1.0, 0.0)

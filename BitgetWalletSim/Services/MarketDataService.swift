@@ -56,7 +56,12 @@ final class MarketDataService {
     private static let cryptoPerpOnlyKeys: [String] = ["VVV"]
     private static let yahooSymbols: [String: String] = ["DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225"]
     private static let sinaIndexCodes: [String: String] = ["NDX": "gb_$ndx", "SPX": "gb_$inx", "DJI": "gb_$dji", "HSI": "rt_hkHSI"]
-    private static let metalKeys: [String] = ["XAU", "XAUT", "XAUUSDT", "XAUUSD"]
+    private static let metalKeys: [String] = ["XAUT", "XAUUSDT", "XAUUSD"]
+    /// Official Bitget stock tiles use Bitget's tokenized-stock spot pairs (rNVDA, rANT, ...).
+    private static let rStockSymbols: [String: String] = [
+        "NVDA": "RNVDAUSDT", "ANT": "RANTUSDT", "TSLA": "RTSLAUSDT",
+        "QQQ": "RQQQUSDT", "SPY": "RSPYUSDT", "AAPL": "RAAPLUSDT"
+    ]
     private static let dexMints: [(key: String, mint: String)] = [
         ("Snape", "4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump"),
         ("2027", "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump"),
@@ -185,25 +190,30 @@ final class MarketDataService {
             }
         }
 
-        let yahooTiles: [(String, String)] = [("NVDA", "NVDA"), ("ANT", "ANT"), ("XAU", "GC=F")]
-        for (key, symbol) in yahooTiles {
-            let encoded = symbol.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? symbol
+        let tokenTiles: [(String, String)] = [("NVDA", "RNVDAUSDT"), ("ANT", "RANTUSDT")]
+        for (key, sym) in tokenTiles {
             group.enter()
-            getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=5m&range=1d") { [weak self] json in
+            getJSON("https://api.bitget.com/api/v2/spot/market/candles?symbol=\(sym)&granularity=1min&limit=240") { [weak self] json in
                 defer { group.leave() }
-                guard let self,
-                      let obj = json as? [String: Any],
-                      let chart = obj["chart"] as? [String: Any],
-                      let results = chart["result"] as? [[String: Any]],
-                      let indicators = results.first?["indicators"] as? [String: Any],
-                      let quotes = indicators["quote"] as? [[String: Any]],
-                      let rawCloses = quotes.first?["close"] as? [Any] else { return }
-                let closes: [Double] = rawCloses.compactMap { self.toDouble($0) }
+                guard let self, let obj = json as? [String: Any], let rows = obj["data"] as? [[Any]] else { return }
+                let closes: [Double] = rows.compactMap { row in row.count > 4 ? self.toDouble(row[4]) : nil }
                 if closes.count > 2 {
                     lock.lock()
                     result[key] = Self.downsample(closes, to: 120)
                     lock.unlock()
                 }
+            }
+        }
+
+        group.enter()
+        getJSON("https://api.bitget.com/api/v2/mix/market/candles?symbol=XAUUSDT&productType=USDT-FUTURES&granularity=1m&limit=240") { [weak self] json in
+            defer { group.leave() }
+            guard let self, let obj = json as? [String: Any], let rows = obj["data"] as? [[Any]] else { return }
+            let closes: [Double] = rows.compactMap { row in row.count > 4 ? self.toDouble(row[4]) : nil }
+            if closes.count > 2 {
+                lock.lock()
+                result["XAU"] = Self.downsample(closes, to: 120)
+                lock.unlock()
             }
         }
 
@@ -246,7 +256,7 @@ final class MarketDataService {
 
         // Rotate one Yahoo series every other sparkline refresh.
         if refreshTick % 16 == 0 {
-            let yahooKeys = ["NVDA", "ANT", "TSLA", "QQQ", "MU", "AAPL", "XAU", "XAG", "NDX", "SPX", "DJI", "HSI", "DAX", "FTSE", "N225"]
+            let yahooKeys = ["TSLA", "QQQ", "MU", "AAPL", "XAG", "NDX", "SPX", "DJI", "HSI", "DAX", "FTSE", "N225"]
             let key = yahooKeys[yahooSparkCursor % yahooKeys.count]
             yahooSparkCursor += 1
             var ysym: String?
@@ -444,6 +454,10 @@ final class MarketDataService {
             spotKeyMap["USDCUSDT"] = "USDC"
             spotSymbols.append("USDCUSDT")
         }
+        for (key, sym) in Self.rStockSymbols where spotKeyMap[sym] == nil {
+            spotKeyMap[sym] = key
+            spotSymbols.append(sym)
+        }
         let spotPair = request.spotKey.uppercased()
         if !spotPair.isEmpty, spotKeyMap[spotPair] == nil {
             spotKeyMap[spotPair] = "SPOT"
@@ -465,6 +479,10 @@ final class MarketDataService {
                 futKeyMap[sym] = key
                 futSymbols.append(sym)
             }
+        }
+        if futKeyMap["XAUUSDT"] == nil {
+            futKeyMap["XAUUSDT"] = "XAU"
+            futSymbols.append("XAUUSDT")
         }
         let contractPair = request.contractSymbol.uppercased()
         if !contractPair.isEmpty, futKeyMap[contractPair] == nil {
@@ -494,6 +512,7 @@ final class MarketDataService {
             let kind = request.kindBySymbol[symbol] ?? ""
             switch kind {
             case "stock", "etf":
+                if Self.rStockSymbols[symbol] != nil { continue }
                 let code = "gb_" + symbol.lowercased()
                 codeToKey[code] = symbol
                 list.append(code)

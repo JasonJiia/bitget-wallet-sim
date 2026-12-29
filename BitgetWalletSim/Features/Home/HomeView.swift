@@ -14,7 +14,6 @@ struct HomeView: View {
     @State private var selectedFeed = "活动"
     @State private var homeSheet: HomeSheet?
     @State private var feedCategory = "全部"
-    @StateObject private var refreshState = PullToRefreshState()
     var onOpenProfile: () -> Void = {}
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
@@ -40,39 +39,23 @@ struct HomeView: View {
                     .padding(.top, 6)
                     .padding(.bottom, 4)
                     .background(Theme.bg)
-                ScrollView(showsIndicators: false) {
+                    .zIndex(2)
+                BitgetRefreshScrollView(holdHeight: 55, threshold: 60, onRefresh: {
+                    store.refreshNow()
+                }) {
                     VStack(alignment: .leading, spacing: 0) {
-                        ScrollOffsetMarker(space: "homeScroll")
-                        VStack(alignment: .leading, spacing: 0) {
-                            valuationBlock
-                            if store.data.showPromoBanner {
-                                promoBox
-                            }
-                            quickEntriesRow
-                            tileGrid
-                            adBanner
-                            categoryTabs
-                            categoryContent
+                        valuationBlock
+                        if store.data.showPromoBanner {
+                            promoBox
                         }
-                        .padding(.top, 26)
-                        .padding(.bottom, 100)
-                        .offset(y: refreshState.isRefreshing ? 55 : 0)
-                        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: refreshState.isRefreshing)
-                        .overlay(alignment: .top) {
-                            BitgetRefreshIndicator(
-                                pull: refreshState.pull,
-                                isRefreshing: refreshState.isRefreshing
-                            )
-                            .padding(.top, 2)
-                        }
+                        quickEntriesRow
+                        tileGrid
+                        adBanner
+                        categoryTabs
+                        categoryContent
                     }
-                }
-                .coordinateSpace(name: "homeScroll")
-                .background(Theme.bg)
-                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
-                    refreshState.handle(minY: minY) {
-                        store.refreshNow()
-                    }
+                    .padding(.top, 26)
+                    .padding(.bottom, 100)
                 }
             }
             .onAppear {
