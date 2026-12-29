@@ -88,6 +88,11 @@ struct DemoData: Codable, Equatable {
     var chainChange: Double
 
     // Texts
+    var promoLeadText: String
+    var promoThresholdText: String
+    var promoMiddleText: String
+    var promoRewardText: String
+    var promoTrailText: String
     var promoCountdownText: String
     var searchHint: String
     var marketBriefDate: String
@@ -135,6 +140,11 @@ struct DemoData: Codable, Equatable {
             chainExtraText: "78.7%",
             chainPrice: 1.026,
             chainChange: 3.89,
+            promoLeadText: "首笔交易 ≥ ",
+            promoThresholdText: "6000",
+            promoMiddleText: " USDT 可得",
+            promoRewardText: "400",
+            promoTrailText: "福利金",
             promoCountdownText: "6D : 22 : 53 : 25",
             searchHint: "XAUT",
             marketBriefDate: "2026-12-29",

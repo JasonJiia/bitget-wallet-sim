@@ -153,11 +153,11 @@ struct HomeView: View {
     private var promoBox: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 0) {
-                Text("首笔交易 ≥ ").foregroundStyle(Theme.text)
-                Text("100").foregroundStyle(Theme.brand)
-                Text(" USDT 可得").foregroundStyle(Theme.text)
-                Text("400").foregroundStyle(Theme.brand)
-                Text("福利金").foregroundStyle(Theme.text)
+                Text(store.data.promoLeadText).foregroundStyle(Theme.text)
+                Text(store.data.promoThresholdText).foregroundStyle(Theme.brand)
+                Text(store.data.promoMiddleText).foregroundStyle(Theme.text)
+                Text(store.data.promoRewardText).foregroundStyle(Theme.brand)
+                Text(store.data.promoTrailText).foregroundStyle(Theme.text)
             }
             .font(.system(size: 13, weight: .medium))
             .lineLimit(1)

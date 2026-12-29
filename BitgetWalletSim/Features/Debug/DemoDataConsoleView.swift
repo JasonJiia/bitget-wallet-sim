@@ -60,8 +60,13 @@ struct DemoDataConsoleView: View {
             }
 
             Section("文案") {
-                textRow("搜索框占位", text: $store.data.searchHint)
+                textRow("活动文案前缀", text: $store.data.promoLeadText)
+                textRow("活动门槛金额", text: $store.data.promoThresholdText)
+                textRow("活动文案中缀", text: $store.data.promoMiddleText)
+                textRow("活动奖励金额", text: $store.data.promoRewardText)
+                textRow("活动文案后缀", text: $store.data.promoTrailText)
                 textRow("活动倒计时", text: $store.data.promoCountdownText)
+                textRow("搜索框占位", text: $store.data.searchHint)
                 textRow("简报日期", text: $store.data.marketBriefDate)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("市场简报标题")
