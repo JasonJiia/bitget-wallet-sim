@@ -4,6 +4,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: AppStore
     @State private var selectedCategory = "自选"
     @State private var selectedFeed = "活动"
+    @State private var showAddWatchlist = false
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -35,6 +36,10 @@ struct HomeView: View {
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
+        .sheet(isPresented: $showAddWatchlist) {
+            AddWatchlistSheet()
+                .environmentObject(store)
+        }
     }
 
     // MARK: - Top bar
@@ -343,6 +348,7 @@ struct HomeView: View {
             .padding(.top, 10)
 
             Button {
+                showAddWatchlist = true
             } label: {
                 Text("加入自选")
                     .font(.system(size: 15, weight: .semibold))
@@ -355,6 +361,7 @@ struct HomeView: View {
             .padding(.top, 16)
 
             Button {
+                showAddWatchlist = true
             } label: {
                 Text("自主添加")
                     .font(.system(size: 15, weight: .semibold))

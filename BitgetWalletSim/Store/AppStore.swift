@@ -13,6 +13,7 @@ final class AppStore: ObservableObject {
     @Published var liveSource: String = "历史快照"
     @Published var liveUpdated: Date?
     @Published var liveUpdatesEnabled: Bool = true
+    @Published var lastLiveInfo: String = "—"
 
     private var timer: Timer?
     private var marketService: MarketDataService?
@@ -79,11 +80,18 @@ final class AppStore: ObservableObject {
         if updated != data {
             data = updated
         }
-        if liveSource != source {
+        if source != "实时行情" && liveSource != source {
             liveSource = source
         }
         if source.hasPrefix("实时") && source != "实时行情" {
             liveUpdated = Date()
+            lastLiveInfo = "\(source) · \(quotes.count) 个报价"
+        }
+    }
+
+    func toggleFavorite(_ symbol: String) {
+        if let index = data.assets.firstIndex(where: { $0.symbol == symbol }) {
+            data.assets[index].favorite.toggle()
         }
     }
 

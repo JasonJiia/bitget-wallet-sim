@@ -19,6 +19,7 @@ struct DemoDataConsoleView: View {
 
             Section("行情数据源") {
                 LabeledContent("当前数据源", value: store.liveSource)
+                LabeledContent("最近一次联网结果", value: store.lastLiveInfo)
                 if let updated = store.liveUpdated {
                     LabeledContent("最近联网更新", value: updated.formatted(date: .omitted, time: .standard))
                 }
