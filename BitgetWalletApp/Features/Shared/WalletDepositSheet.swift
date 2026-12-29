@@ -75,12 +75,12 @@ struct WalletDepositSheet: View {
     private var contentView: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("充值")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 21, weight: .semibold))
                 .foregroundStyle(WalletTheme.text)
                 .padding(.top, 6)
 
             Text("加密货币")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13.5, weight: .regular))
                 .foregroundStyle(WalletTheme.sub)
                 .padding(.top, 18)
                 .padding(.bottom, 10)
@@ -100,7 +100,7 @@ struct WalletDepositSheet: View {
             .buttonStyle(.plain)
 
             Text("现金")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13.5, weight: .regular))
                 .foregroundStyle(WalletTheme.sub)
                 .padding(.top, 20)
                 .padding(.bottom, 10)
@@ -131,7 +131,7 @@ struct WalletDepositSheet: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                 Text(subtitle)
                     .font(.system(size: 12))
@@ -139,7 +139,7 @@ struct WalletDepositSheet: View {
                     .lineLimit(2)
                 if let badge {
                     Text(badge)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(WalletTheme.chipCyanText)
                         .padding(.horizontal, 8)
                         .frame(height: 21)
@@ -149,7 +149,7 @@ struct WalletDepositSheet: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(WalletTheme.muted)
         }
         .padding(.horizontal, 16)
@@ -174,7 +174,7 @@ struct WalletDepositSheet: View {
                 .buttonStyle(.plain)
                 Spacer()
                 Text("接收 EVM 资产")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                 Spacer()
                 Color.clear.frame(width: 32, height: 32)
@@ -206,7 +206,7 @@ struct WalletDepositSheet: View {
                 onCopyAddress()
             } label: {
                 Text("复制地址")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)

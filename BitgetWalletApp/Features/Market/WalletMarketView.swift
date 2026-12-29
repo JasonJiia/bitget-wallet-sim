@@ -87,11 +87,11 @@ struct WalletMarketView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("加密行情")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(WalletTheme.muted)
                 }
 
@@ -115,11 +115,11 @@ struct WalletMarketView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("股票行情")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(WalletTheme.muted)
                 }
 
@@ -129,7 +129,7 @@ struct WalletMarketView: View {
                             WalletTokenIcon(symbol: idx.symbol, size: 22)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(idx.name)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: 12.5, weight: .medium))
                                     .foregroundStyle(WalletTheme.text)
                                     .lineLimit(1)
                                 HStack(spacing: 4) {
@@ -140,7 +140,7 @@ struct WalletMarketView: View {
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.75)
                                     Text(WalletFmt.percent(idx.change))
-                                        .font(.system(size: 10, weight: .medium))
+                                        .font(.system(size: 10.5, weight: .regular))
                                         .monospacedDigit()
                                         .foregroundStyle(idx.change >= 0 ? WalletTheme.up : WalletTheme.down)
                                         .lineLimit(1)
@@ -167,16 +167,16 @@ struct WalletMarketView: View {
         return HStack(spacing: 6) {
             WalletTokenIcon(symbol: symbol, size: 18)
             Text(symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(WalletTheme.text)
             Spacer(minLength: 2)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(WalletFmt.usdPrice(price))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 11, weight: .regular))
                     .monospacedDigit()
                     .foregroundStyle(WalletTheme.text)
                 Text(WalletFmt.percent(chg))
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 10.5, weight: .regular))
                     .monospacedDigit()
                     .foregroundStyle(chg >= 0 ? WalletTheme.up : WalletTheme.down)
             }
@@ -203,7 +203,7 @@ struct WalletMarketView: View {
                                 .foregroundStyle(pill.tint)
                         }
                         Text(pill.title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 13, weight: .regular))
                             .foregroundStyle(WalletTheme.text)
                     }
                     .padding(.horizontal, 12)
@@ -221,10 +221,10 @@ struct WalletMarketView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
                 Text("加密货币")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(WalletTheme.text)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(WalletTheme.muted)
             }
 
@@ -252,7 +252,7 @@ struct WalletMarketView: View {
                         WalletTokenIcon(symbol: coin.symbol, chain: coin.chain, size: 40)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(coin.symbol)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 16, weight: .medium))
                                 .foregroundStyle(WalletTheme.text)
                             Text(WalletFmt.marketCapCN(coin.marketCapUSD))
                                 .font(.system(size: 12))
@@ -263,11 +263,11 @@ struct WalletMarketView: View {
                             FlashPriceText(
                                 text: WalletFmt.usdPrice(coin.price),
                                 flash: store.flashTick["M_" + coin.symbol],
-                                font: .system(size: 16, weight: .semibold),
+                                font: .system(size: 16, weight: .medium),
                                 defaultColor: WalletTheme.text
                             )
                             Text(WalletFmt.percent(coin.change))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 12.5, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(coin.change >= 0 ? WalletTheme.up : WalletTheme.down)
                         }
@@ -287,7 +287,7 @@ struct WalletMarketView: View {
             selectedCategory = key
         } label: {
             Text(title)
-                .font(.system(size: 13, weight: selectedCategory == key ? .semibold : .medium))
+                .font(.system(size: 14, weight: selectedCategory == key ? .medium : .regular))
                 .foregroundStyle(selectedCategory == key ? WalletTheme.text : WalletTheme.sub)
                 .padding(.horizontal, 12)
                 .frame(height: 28)
@@ -345,10 +345,10 @@ struct FearGreedGaugeView: View {
 
                 VStack(spacing: 1) {
                     Text("\(value)")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.system(size: 19, weight: .semibold))
                         .foregroundStyle(WalletTheme.text)
                     Text(label)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(WalletTheme.sub)
                 }
                 .position(x: center.x, y: center.y - 10)

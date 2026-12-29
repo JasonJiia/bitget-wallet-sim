@@ -80,10 +80,10 @@ struct WalletAssetsView: View {
                 Button(action: onOpenDrawer) {
                     HStack(spacing: 3) {
                         Text("\(store.data.emailMasked) (\(store.data.shortAddress))")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 14, weight: .regular))
                             .foregroundStyle(WalletTheme.sub)
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .regular))
                             .foregroundStyle(WalletTheme.sub)
                     }
                 }
@@ -100,10 +100,10 @@ struct WalletAssetsView: View {
             HStack(alignment: .center, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(split.integer)
-                        .font(.system(size: 46, weight: .bold))
+                        .font(.system(size: 38, weight: .bold))
                         .foregroundStyle(WalletTheme.text)
                     Text(split.fraction)
-                        .font(.system(size: 46, weight: .bold))
+                        .font(.system(size: 38, weight: .bold))
                         .foregroundStyle(WalletTheme.muted)
                 }
                 .monospacedDigit()
@@ -159,7 +159,7 @@ struct WalletAssetsView: View {
                         .foregroundStyle(WalletTheme.text)
                 }
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 12.5, weight: .regular))
                     .foregroundStyle(WalletTheme.text)
             }
             .frame(width: 68)
@@ -171,10 +171,10 @@ struct WalletAssetsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 4) {
                 Text("现金")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(WalletTheme.text)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(WalletTheme.muted)
             }
 
@@ -182,7 +182,7 @@ struct WalletAssetsView: View {
                 StackedUSDIcon()
                 VStack(alignment: .leading, spacing: 3) {
                     Text("USD")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
                     Text("开启 \(store.data.cashAPY) APY")
                         .font(.system(size: 12))
@@ -190,7 +190,7 @@ struct WalletAssetsView: View {
                 }
                 Spacer()
                 Text(WalletFmt.usdPrice(store.data.cashUSD))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(WalletTheme.text)
             }
@@ -201,10 +201,10 @@ struct WalletAssetsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 4) {
                 Text("加密货币")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(WalletTheme.text)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(WalletTheme.muted)
             }
 
@@ -214,7 +214,7 @@ struct WalletAssetsView: View {
                         WalletTokenIcon(symbol: h.symbol, chain: h.chain, size: 40)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(h.symbol)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 16, weight: .medium))
                                 .foregroundStyle(WalletTheme.text)
                             HStack(spacing: 5) {
                                 FlashPriceText(
@@ -224,7 +224,7 @@ struct WalletAssetsView: View {
                                     defaultColor: WalletTheme.sub
                                 )
                                 Text(WalletFmt.percent(h.change))
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.system(size: 12.5, weight: .regular))
                                     .monospacedDigit()
                                     .foregroundStyle(h.change >= 0 ? WalletTheme.up : WalletTheme.down)
                             }
@@ -232,7 +232,7 @@ struct WalletAssetsView: View {
                         Spacer()
                         VStack(alignment: .trailing, spacing: 3) {
                             Text(WalletFmt.usdPrice(h.amount * h.price))
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 16, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(WalletTheme.text)
                             Text(WalletFmt.amount(h.amount))

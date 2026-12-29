@@ -147,9 +147,13 @@ struct WalletBrandHeaderMark: View {
                     .frame(width: 7.5, height: 9.5)
             }
             .frame(width: 15, height: 15)
-            Text("Bitget Wallet")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(WalletTheme.text)
+            HStack(spacing: 3) {
+                Text("Bitget")
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text("Wallet")
+                    .font(.system(size: 12.5, weight: .regular))
+            }
+            .foregroundStyle(WalletTheme.text)
         }
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: 0.6) {
@@ -452,7 +456,7 @@ struct StackedUSDIcon: View {
 struct FlashPriceText: View {
     let text: String
     let flash: (dir: Int, seq: Int)?
-    var font: Font = .system(size: 16, weight: .semibold)
+    var font: Font = .system(size: 16, weight: .medium)
     var defaultColor: Color = WalletTheme.text
 
     @State private var activeColor: Color?

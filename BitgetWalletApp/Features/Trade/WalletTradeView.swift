@@ -60,7 +60,7 @@ struct WalletTradeView: View {
                                 mode = item
                             } label: {
                                 Text(item)
-                                    .font(.system(size: 17, weight: mode == item ? .bold : .medium))
+                                    .font(.system(size: 17, weight: mode == item ? .semibold : .regular))
                                     .foregroundStyle(mode == item ? WalletTheme.text : WalletTheme.sub)
                             }
                             .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct WalletTradeView: View {
                                     }
                                 }
                                 Text(klineExpanded ? "收起K线" : "下拉展开K线")
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: 11.5, weight: .regular))
                                     .foregroundStyle(WalletTheme.sub)
                             }
                             .padding(.vertical, 6)
@@ -133,7 +133,7 @@ struct WalletTradeView: View {
                         // Demo simulator confirmation
                     } label: {
                         Text("交易")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(canTrade ? WalletTheme.text : WalletTheme.sub)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -196,10 +196,10 @@ struct WalletTradeView: View {
                             WalletTokenIcon(symbol: payToken, size: 24)
                         }
                         Text(payToken)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(WalletTheme.text)
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(WalletTheme.sub)
                     }
                 }
@@ -217,7 +217,7 @@ struct WalletTradeView: View {
             VStack(spacing: 6) {
                 TextField("0", text: $amountText)
                     .keyboardType(.decimalPad)
-                    .font(.system(size: 38, weight: .bold))
+                    .font(.system(size: 36, weight: .semibold))
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .foregroundStyle(numericAmount > 0 ? WalletTheme.text : WalletTheme.muted)
@@ -248,17 +248,17 @@ struct WalletTradeView: View {
                 HStack(spacing: 8) {
                     WalletTokenIcon(symbol: receiveToken, chain: receiveToken, size: 32)
                     Text(receiveToken)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 16.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(WalletTheme.sub)
                 }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text(estimatedReceive)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 18, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(canTrade ? WalletTheme.text : WalletTheme.muted)
                 Text(canTrade ? WalletFmt.usdPrice(receivePrice) : "--")
@@ -284,7 +284,7 @@ struct WalletTradeView: View {
             }
             if showCrossChainLabel {
                 Text("支持跨链交易")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 11.5, weight: .regular))
                     .foregroundStyle(WalletTheme.chipCyanText)
                     .padding(.leading, 6)
                     .padding(.trailing, 10)
@@ -331,7 +331,7 @@ struct WalletTradeView: View {
             Image(systemName: icon)
                 .font(.system(size: 12, weight: .medium))
             Text(title)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .regular))
         }
         .foregroundStyle(WalletTheme.text)
         .padding(.horizontal, 14)

@@ -53,7 +53,7 @@ struct WalletSearchSheet: View {
                                 WalletTokenIcon(symbol: coin.symbol, chain: coin.chain, size: 38)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(coin.symbol)
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 16, weight: .medium))
                                         .foregroundStyle(WalletTheme.text)
                                     Text(WalletFmt.marketCapCN(coin.marketCapUSD))
                                         .font(.system(size: 12))
@@ -62,11 +62,11 @@ struct WalletSearchSheet: View {
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(WalletFmt.usdPrice(coin.price))
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.system(size: 15, weight: .medium))
                                         .monospacedDigit()
                                         .foregroundStyle(WalletTheme.text)
                                     Text(WalletFmt.percent(coin.change))
-                                        .font(.system(size: 12, weight: .medium))
+                                        .font(.system(size: 12, weight: .regular))
                                         .monospacedDigit()
                                         .foregroundStyle(coin.change >= 0 ? WalletTheme.up : WalletTheme.down)
                                 }

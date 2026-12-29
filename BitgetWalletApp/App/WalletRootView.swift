@@ -141,7 +141,7 @@ struct WalletRootView: View {
             .overlay(alignment: .top) {
                 if let toastText {
                     Text(toastText)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 16)
                         .frame(height: 36)
@@ -215,7 +215,7 @@ struct WalletFloatingTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon(selected: isSelected))
-                            .font(.system(size: 19, weight: isSelected ? .bold : .regular))
+                            .font(.system(size: 19, weight: isSelected ? .semibold : .regular))
                             .foregroundStyle(
                                 bounceTab == tab ? WalletTheme.cyan :
                                     (isSelected ? WalletTheme.text : WalletTheme.sub)
@@ -223,7 +223,7 @@ struct WalletFloatingTabBar: View {
                             .scaleEffect(bounceTab == tab ? 1.15 : 1.0)
                             .frame(height: 22)
                         Text(tab.title)
-                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                            .font(.system(size: 10, weight: isSelected ? .medium : .regular))
                             .foregroundStyle(isSelected ? WalletTheme.text : WalletTheme.sub)
                     }
                     .frame(maxWidth: .infinity)

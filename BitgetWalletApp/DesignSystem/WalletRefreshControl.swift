@@ -37,7 +37,7 @@ struct BitgetWalletRefreshIndicator: View {
                 chevronFrame(phase: phase, pullScale: pullScale)
                     .frame(width: 24, height: 22)
                 Text("Crypto for Everyone")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 12, weight: .regular))
                     .foregroundStyle(WalletTheme.sub)
             }
         }

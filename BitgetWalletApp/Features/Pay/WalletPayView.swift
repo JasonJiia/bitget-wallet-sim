@@ -57,7 +57,7 @@ struct WalletPayView: View {
                         .padding(.horizontal, 26)
 
                     Text("笔笔消费赚资产")
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 21, weight: .semibold))
                         .foregroundStyle(WalletTheme.text)
                         .padding(.top, 22)
 
@@ -73,7 +73,7 @@ struct WalletPayView: View {
                     ZStack(alignment: .topTrailing) {
                         Button(action: onOpenDeposit) {
                             Text("立即申请")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 16, weight: .medium))
                                 .foregroundStyle(WalletTheme.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 48)
@@ -84,7 +84,7 @@ struct WalletPayView: View {
 
                         VStack(spacing: 0) {
                             Text("赢取高达 $20 奖励")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.system(size: 11.5, weight: .medium))
                                 .foregroundStyle(WalletTheme.text)
                                 .padding(.horizontal, 10)
                                 .frame(height: 24)
@@ -112,11 +112,11 @@ struct WalletPayView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
                             Text("购物")
-                                .font(.system(size: 18, weight: .bold))
+                                .font(.system(size: 18, weight: .semibold))
                                 .foregroundStyle(WalletTheme.text)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(WalletTheme.muted)
                         }
 
@@ -146,7 +146,7 @@ struct WalletPayView: View {
             Image(systemName: icon)
                 .font(.system(size: 13))
             Text(title)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .regular))
                 .lineLimit(1)
         }
         .foregroundStyle(WalletTheme.text)
@@ -262,7 +262,7 @@ struct WalletPayView: View {
         HStack {
             VStack(alignment: .leading, spacing: 6) {
                 Text("购物狂欢，低至 2 折")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                 Text("礼品卡、游戏充值、eSIM、AI点数、机票和酒店")
                     .font(.system(size: 11))
@@ -308,7 +308,7 @@ struct WalletPayView: View {
                     .foregroundStyle(color)
             }
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(WalletTheme.text)
         }
         .frame(maxWidth: .infinity)

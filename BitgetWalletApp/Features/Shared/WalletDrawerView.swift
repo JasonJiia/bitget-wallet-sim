@@ -30,7 +30,7 @@ struct WalletDrawerView: View {
                     onAddWallet()
                 } label: {
                     Text("添加")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .regular))
                         .foregroundStyle(WalletTheme.text)
                         .padding(.horizontal, 14)
                         .frame(height: 30)
@@ -44,7 +44,7 @@ struct WalletDrawerView: View {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.data.emailMasked)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 16.5, weight: .medium))
                         .foregroundStyle(WalletTheme.text)
                         .lineLimit(1)
                     Text("EVM: \(store.data.evmAddressShort)")
@@ -86,7 +86,7 @@ struct WalletDrawerView: View {
                                 .foregroundStyle(WalletTheme.text)
                                 .frame(width: 24, alignment: .center)
                             Text(item.title)
-                                .font(.system(size: 16, weight: .medium))
+                                .font(.system(size: 16, weight: .regular))
                                 .foregroundStyle(WalletTheme.text)
                             Spacer()
                             if let trailing = item.trailing {
@@ -95,7 +95,7 @@ struct WalletDrawerView: View {
                                     .foregroundStyle(WalletTheme.sub)
                             }
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(WalletTheme.muted)
                         }
                         .frame(height: 50)
@@ -137,11 +137,11 @@ struct WalletDrawerView: View {
                 .foregroundStyle(WalletTheme.text)
                 .frame(width: 24, alignment: .center)
             Text(title)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 16, weight: .regular))
                 .foregroundStyle(WalletTheme.text)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(WalletTheme.muted)
         }
         .frame(height: 48)

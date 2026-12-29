@@ -110,10 +110,10 @@ struct WalletHomeView: View {
                         .foregroundStyle(WalletTheme.sub)
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Text(split.integer)
-                            .font(.system(size: 40, weight: .bold))
+                            .font(.system(size: 38, weight: .bold))
                             .foregroundStyle(WalletTheme.text)
                         Text(split.fraction)
-                            .font(.system(size: 40, weight: .bold))
+                            .font(.system(size: 38, weight: .bold))
                             .foregroundStyle(WalletTheme.muted)
                     }
                     .monospacedDigit()
@@ -129,7 +129,7 @@ struct WalletHomeView: View {
 
             Button(action: onOpenDeposit) {
                 Text("去充值")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                     .frame(width: 242, height: 48)
                     .background(WalletTheme.ctaBg, in: Capsule())
@@ -216,7 +216,7 @@ struct WalletHomeView: View {
                                 .frame(height: 24)
                         }
                         Text(item.title)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 12, weight: .regular))
                             .foregroundStyle(WalletTheme.text)
                     }
                     .frame(maxWidth: .infinity)
@@ -283,7 +283,7 @@ struct WalletHomeView: View {
         bannerShell {
             HStack {
                 Text("Kraken、Polymarket 等热门 pre-IPO 合约现已上线")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                     .lineSpacing(3)
                     .frame(maxWidth: 190, alignment: .leading)
@@ -316,7 +316,7 @@ struct WalletHomeView: View {
         bannerShell(bg: Color(hex: 0xE7F1FA)) {
             HStack {
                 Text("领取 10% 额外返现 & 免费节日限定卡面")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                     .lineSpacing(3)
                     .frame(maxWidth: 195, alignment: .leading)
@@ -345,7 +345,7 @@ struct WalletHomeView: View {
         bannerShell {
             HStack {
                 Text("所有资产，一站交易")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                 Spacer()
                 ZStack {
@@ -368,7 +368,7 @@ struct WalletHomeView: View {
         bannerShell {
             HStack {
                 Text("让闲钱每天多一点")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                 Spacer()
                 ZStack {
@@ -405,7 +405,7 @@ struct WalletHomeView: View {
         bannerShell {
             HStack {
                 Text("节日购物狂欢，精选商品低至 2 折")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(WalletTheme.text)
                     .lineSpacing(3)
                     .frame(maxWidth: 185, alignment: .leading)
@@ -444,7 +444,7 @@ struct WalletHomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("此刻发生")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 14, weight: .regular))
                     .foregroundStyle(WalletTheme.sub)
                 Spacer()
                 Menu {
@@ -456,7 +456,7 @@ struct WalletHomeView: View {
                         Text(newsFilter)
                             .font(.system(size: 13))
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .regular))
                     }
                     .foregroundStyle(WalletTheme.sub)
                 }
@@ -466,7 +466,7 @@ struct WalletHomeView: View {
                 ForEach(filteredNews) { item in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(item.title)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 15.5, weight: .medium))
                             .foregroundStyle(WalletTheme.text)
                             .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)
@@ -477,14 +477,14 @@ struct WalletHomeView: View {
                                     HStack(spacing: 6) {
                                         WalletTokenIcon(symbol: ticker.symbol, size: 18)
                                         Text(ticker.symbol)
-                                            .font(.system(size: 12, weight: .semibold))
+                                            .font(.system(size: 12.5, weight: .medium))
                                             .foregroundStyle(WalletTheme.text)
                                         Text(WalletFmt.usdPrice(ticker.price))
                                             .font(.system(size: 12))
                                             .monospacedDigit()
                                             .foregroundStyle(WalletTheme.text)
                                         Text(WalletFmt.percent(ticker.change))
-                                            .font(.system(size: 12, weight: .medium))
+                                            .font(.system(size: 12, weight: .regular))
                                             .monospacedDigit()
                                             .foregroundStyle(ticker.change >= 0 ? WalletTheme.up : WalletTheme.down)
                                     }
