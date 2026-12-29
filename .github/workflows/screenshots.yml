@@ -103,6 +103,8 @@ jobs:
           capture coin_detail -initialTab market -initialAsset BTC
           capture profile -initialTab home -initialSheet profile
           capture home_news -initialTab home -homeFeed 要闻 -homeScrollToFeed YES
+          capture search -initialTab home -initialSheet search
+          capture deposit -initialTab home -initialSheet deposit
           ls -la shots
 
       - name: Upload screenshots

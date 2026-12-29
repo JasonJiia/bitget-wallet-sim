@@ -61,6 +61,13 @@ struct HomeView: View {
                         }
                     }
                 }
+                if homeSheet == nil, let sheet = UserDefaults.standard.string(forKey: "initialSheet") {
+                    if sheet == "search" {
+                        homeSheet = .search
+                    } else if sheet == "deposit" {
+                        homeSheet = .deposit
+                    }
+                }
             }
         }
         .sheet(item: $homeSheet) { sheet in
