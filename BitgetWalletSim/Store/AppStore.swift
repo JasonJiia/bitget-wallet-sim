@@ -14,6 +14,8 @@ final class AppStore: ObservableObject {
     @Published var liveUpdated: Date?
     @Published var liveUpdatesEnabled: Bool = true
     @Published var lastLiveInfo: String = "—"
+    /// Valuation display unit on home / assets (tap the big number to toggle BTC <-> USDT).
+    @Published var valuationInUSDT: Bool = false
     /// Real intraday price series per asset symbol (from Bitget candles / Yahoo chart), used for mini sparklines.
     @Published var sparklines: [String: [CGFloat]] = [:]
 

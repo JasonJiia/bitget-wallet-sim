@@ -53,19 +53,26 @@ struct AssetsView: View {
     private var valueBlock: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(Fmt.grouped(store.data.totalValuationBTC, digits: 5))
-                        .font(.system(size: 36, weight: .bold))
-                        .foregroundStyle(Theme.text)
-                        .minimumScaleFactor(0.55)
-                        .lineLimit(1)
-                    Text("BTC")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.text)
-                    Image(systemName: "arrowtriangle.down.fill")
-                        .font(.system(size: 7))
-                        .foregroundStyle(Theme.text)
+                Button {
+                    store.valuationInUSDT.toggle()
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(store.valuationInUSDT
+                             ? Fmt.price(store.data.totalValuationUSDT, maxDigits: 2)
+                             : Fmt.grouped(store.data.totalValuationBTC, digits: 5))
+                            .font(.system(size: 36, weight: .bold))
+                            .foregroundStyle(Theme.text)
+                            .minimumScaleFactor(0.55)
+                            .lineLimit(1)
+                        Text(store.valuationInUSDT ? "USDT" : "BTC")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                        Image(systemName: "arrowtriangle.down.fill")
+                            .font(.system(size: 7))
+                            .foregroundStyle(Theme.text)
+                    }
                 }
+                .buttonStyle(.plain)
                 Text("≈ \(Fmt.grouped(store.data.totalValuationCNY)) CNY")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.sub)
