@@ -230,22 +230,42 @@ struct HomeView: View {
             HStack(alignment: .top, spacing: 9) {
                 ForEach(quickEntries.indices, id: \.self) { index in
                     let item = quickEntries[index]
-                    VStack(spacing: 6) {
-                        Image(systemName: item.1)
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Theme.text)
-                            .frame(height: 20)
-                        Text(item.0)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Theme.text)
-                            .fixedSize()
+                    Button {
+                        handleQuickEntry(item.0)
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: item.1)
+                                .font(.system(size: 19, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .frame(height: 20)
+                            Text(item.0)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Theme.text)
+                                .fixedSize()
+                        }
+                        .frame(width: 60)
                     }
-                    .frame(width: 60)
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 16)
         }
         .padding(.top, 38)
+    }
+
+    private func handleQuickEntry(_ title: String) {
+        switch title {
+        case "理财狂欢季":
+            onNavigate(.assets, "")
+        case "合约活动":
+            onNavigate(.trade, "合约")
+        case "C2C买币":
+            onNavigate(.trade, "闪兑")
+        case "更多":
+            showProfile = true
+        default:
+            break
+        }
     }
 
     // MARK: - Tiles
