@@ -100,6 +100,7 @@ jobs:
           capture trade_robot -initialTab trade -tradeSegment 交易机器人
           capture console -initialTab assets -initialSheet console
           capture daily_picks -initialTab trade -initialSheet dailyPicks
+          capture coin_detail -initialTab market -initialAsset BTC
           ls -la shots
 
       - name: Upload screenshots

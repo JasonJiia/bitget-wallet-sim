@@ -69,10 +69,16 @@ struct RootView: View {
                 case .home:
                     HomeView()
                 case .market:
-                    MarketView(onOpenChainTrade: {
-                        tradeSegment = "链上交易"
-                        selection = .trade
-                    })
+                    MarketView(
+                        onOpenChainTrade: {
+                            tradeSegment = "链上交易"
+                            selection = .trade
+                        },
+                        onOpenSpotTrade: {
+                            tradeSegment = "现货"
+                            selection = .trade
+                        }
+                    )
                 case .trade:
                     TradeView(segment: $tradeSegment)
                 case .tradFi:

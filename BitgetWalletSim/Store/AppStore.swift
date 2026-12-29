@@ -14,6 +14,8 @@ final class AppStore: ObservableObject {
     @Published var liveUpdated: Date?
     @Published var liveUpdatesEnabled: Bool = true
     @Published var lastLiveInfo: String = "—"
+    /// Real intraday price series per asset symbol (from Bitget candles / Yahoo chart), used for mini sparklines.
+    @Published var sparklines: [String: [CGFloat]] = [:]
 
     private var timer: Timer?
     private var marketService: MarketDataService?
@@ -28,6 +30,17 @@ final class AppStore: ObservableObject {
             data = decoded
         } else {
             data = DemoData.makeDefault()
+        }
+
+        if let url = Bundle.main.url(forResource: "market-snapshot", withExtension: "json"),
+           let raw = try? Data(contentsOf: url),
+           let snapshot = try? JSONDecoder().decode(MarketSnapshot.self, from: raw),
+           let spark = snapshot.spark {
+            var loaded: [String: [CGFloat]] = [:]
+            for (key, values) in spark {
+                loaded[key] = values.map { CGFloat($0) }
+            }
+            sparklines = loaded
         }
 
         let service = MarketDataService()
@@ -80,6 +93,24 @@ final class AppStore: ObservableObject {
         if updated != data {
             data = updated
         }
+        // Extend real intraday series with the latest price so sparklines move with live data.
+        if !quotes.isEmpty {
+            var series = sparklines
+            for (key, quote) in quotes where key != "CONTRACT" && key != "SPOT" {
+                if var values = series[key], !values.isEmpty {
+                    values.append(CGFloat(quote.price))
+                    if values.count > 80 {
+                        values.removeFirst(values.count - 80)
+                    }
+                    series[key] = values
+                }
+            }
+            if series.count != sparklines.count {
+                sparklines = series
+            } else if series != sparklines {
+                sparklines = series
+            }
+        }
         if source != "实时行情" && liveSource != source {
             liveSource = source
         }
@@ -93,6 +124,10 @@ final class AppStore: ObservableObject {
         if let index = data.assets.firstIndex(where: { $0.symbol == symbol }) {
             data.assets[index].favorite.toggle()
         }
+    }
+
+    func sparkline(for symbol: String) -> [CGFloat]? {
+        sparklines[symbol]
     }
 
     private func save() {

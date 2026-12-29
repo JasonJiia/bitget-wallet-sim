@@ -321,10 +321,11 @@ struct RobotToolCard: View {
 /// Decorative commodity chart (gold / silver) with gradient bands and a black line.
 struct CommodityChartView: View {
     let metric: String
+    var series: [CGFloat]? = nil
 
     private let yLabels = ["3.2%", "1.7%", "0.1%", "-1.5%"]
     private let xLabels = ["2020/10/04", "2022/10/30", "2024/11/24", "2026/12/20"]
-    private let values: [CGFloat] = [
+    private let defaultValues: [CGFloat] = [
         0.10, 0.08, 0.12, 0.09, 0.11, 0.10, 0.13, 0.12, 0.14, 0.13,
         0.16, 0.19, 0.24, 0.22, 0.28, 0.37, 0.43, 0.36, 0.44, 0.47,
         0.45, 0.50, 0.43, 0.48, 0.51, 0.46, 0.49, 0.52, 0.47, 0.44,
@@ -385,7 +386,7 @@ struct CommodityChartView: View {
                                 .frame(height: 0.6)
                             Spacer(minLength: 0)
                         }
-                        SparklineShape(values: values)
+                        SparklineShape(values: series ?? defaultValues)
                             .stroke(Color(hex: 0x1A1A1A), style: StrokeStyle(lineWidth: 1.0, lineJoin: .round))
                     }
                 }

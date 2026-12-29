@@ -67,7 +67,7 @@ try:
 except Exception as e:
     print("  futures FAILED:", e)
 
-for sym in ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI"]:
+for sym in ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI", "HOME", "ICP", "ZEC"]:
     t = spot.get(sym + "USDT")
     if t:
         put(sym, fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
@@ -192,6 +192,60 @@ for sym, mint in dex.items():
     except Exception as e:
         print(f"  dex {sym} FAILED: {e}")
 
+# ---------------------------------------------------------------- Sparkline history (real intraday closes)
+print("Sparkline history ...", flush=True)
+spark = {}
+
+
+def downsample(vals, n=60):
+    if len(vals) <= n:
+        return vals
+    step = len(vals) / float(n)
+    return [vals[min(int(i * step), len(vals) - 1)] for i in range(n)]
+
+
+for sym in ["BTC", "ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]:
+    try:
+        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=1min&limit=60"))
+        closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+        if closes:
+            spark[sym] = downsample(closes)
+        time.sleep(0.15)
+    except Exception as e:
+        print(f"  spark {sym} FAILED: {e}")
+try:
+    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/candles?symbol=VVVUSDT&productType=USDT-FUTURES&granularity=1m&limit=60"))
+    closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+    if closes:
+        spark["VVV"] = downsample(closes)
+except Exception as e:
+    print("  spark VVV FAILED:", e)
+
+yahoo_spark = {
+    "NVDA": "NVDA", "ANT": "ANT", "TSLA": "TSLA", "QQQ": "QQQ", "MU": "MU", "AAPL": "AAPL",
+    "XAU": "GC=F", "XAG": "SI=F", "NDX": "^NDX", "SPX": "^GSPC", "DJI": "^DJI", "HSI": "^HSI",
+    "DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225",
+}
+hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"}
+for key, ysym in yahoo_spark.items():
+    if key in spark:
+        continue
+    got = False
+    for host in ["query2.finance.yahoo.com", "query1.finance.yahoo.com"]:
+        try:
+            enc = urllib.parse.quote(ysym, safe="")
+            req = urllib.request.Request(f"https://{host}/v8/finance/chart/{enc}?interval=1m&range=1d", headers=hdr)
+            d = json.loads(urllib.request.urlopen(req, timeout=12).read())
+            closes = [c for c in d["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c is not None]
+            if len(closes) >= 8:
+                spark[key] = downsample(closes, 60)
+                got = True
+                break
+        except Exception:
+            time.sleep(0.4)
+    print(f"  spark {key}: {'ok ' + str(len(spark.get(key, [])))}" if got else f"  spark {key}: none")
+    time.sleep(0.25)
+
 # Always keep USDT stable reference if missing
 if "USDT" not in quotes:
     put("USDT", 1.0, 0.0)
@@ -204,6 +258,7 @@ snapshot = {
     "source": "Bitget public API + Sina hq + Yahoo Finance + DexScreener (keyless)",
     "quotes": quotes,
     "btc1mCloses": btc_closes,
+    "spark": spark,
 }
 
 import os

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MarketView: View {
     var onOpenChainTrade: () -> Void = {}
+    var onOpenSpotTrade: () -> Void = {}
     @EnvironmentObject private var store: AppStore
     @State private var selectedTop = "发现"
     @State private var subFilter: String? = nil
@@ -11,10 +12,11 @@ struct MarketView: View {
     @State private var cryptoChip = "全部"
     @State private var fxTab = "全部"
     @State private var commodityTab = "全部"
+    @State private var detailAsset: DemoAsset?
 
     private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
     private let filterPills = ["加密货币", "股票", "商品", "链上", "工具", "财经日历"]
-    private let cryptoSymbols = ["XRP", "NEAR", "VVV"]
+    private let cryptoSymbols = ["ETH", "XRP", "HOME", "ICP", "ZEC", "VVV"]
     private let stockSymbols = ["NVDA", "ANT", "TSLA"]
     private let onchainSymbols = ["Snape", "2027", "CARDS"]
     private let relatedSymbols = ["XAUT", "XAUUSDT", "XAUUSD"]
@@ -32,6 +34,26 @@ struct MarketView: View {
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
+        .fullScreenCover(item: $detailAsset) { asset in
+            CoinDetailView(
+                asset: asset,
+                onBack: { detailAsset = nil },
+                onTrade: {
+                    detailAsset = nil
+                    onOpenSpotTrade()
+                }
+            )
+            .environmentObject(store)
+        }
+        .onAppear {
+            if detailAsset == nil,
+               let symbol = UserDefaults.standard.string(forKey: "initialAsset"),
+               let asset = store.data.asset(symbol) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    detailAsset = asset
+                }
+            }
+        }
     }
 
     // MARK: - Top bar
@@ -215,10 +237,16 @@ struct MarketView: View {
         let list = store.data.assets.filter { cryptoSymbols.contains($0.symbol) }
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader("加密货币")
-            BreadthBar(up: 1386, down: 2174)
+            BreadthBar(up: 1769, down: 1820)
             VStack(spacing: 0) {
                 ForEach(list) { asset in
-                    MarketCryptoRow(asset: asset)
+                    Button {
+                        detailAsset = asset
+                    } label: {
+                        MarketCryptoRow(asset: asset)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     if asset.id != list.last?.id {
                         Divider().overlay(Theme.line).padding(.vertical, 10)
                     }
@@ -235,7 +263,13 @@ struct MarketView: View {
             sectionHeader("股票")
             VStack(spacing: 0) {
                 ForEach(list) { asset in
-                    MarketStockRow(asset: asset)
+                    Button {
+                        detailAsset = asset
+                    } label: {
+                        MarketStockRow(asset: asset)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     if asset.id != list.last?.id {
                         Divider().overlay(Theme.line).padding(.vertical, 10)
                     }
@@ -281,7 +315,7 @@ struct MarketView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                CommodityChartView(metric: metalMetric)
+                CommodityChartView(metric: metalMetric, series: store.sparkline(for: metalTab == "黄金" ? "XAU" : "XAG"))
                 HStack(spacing: 0) {
                     ForEach(["10年期 TIPS 收益率", "美元指数", "通胀预期"], id: \.self) { metric in
                         Button {
@@ -517,34 +551,40 @@ struct MarketView: View {
 
             VStack(spacing: 0) {
                 ForEach(list) { asset in
-                    HStack(spacing: 10) {
-                        CoinIcon(symbol: asset.symbol, size: 28)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(asset.symbol)/USDT")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(Theme.text)
-                            Text(asset.name)
-                                .font(.system(size: 11))
-                                .foregroundStyle(Theme.sub)
-                                .lineLimit(1)
+                    Button {
+                        detailAsset = asset
+                    } label: {
+                        HStack(spacing: 10) {
+                            CoinIcon(symbol: asset.symbol, size: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(asset.symbol)/USDT")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(Theme.text)
+                                Text(asset.name)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.sub)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            VStack(alignment: .trailing, spacing: 3) {
+                                Text(priceText(asset))
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(Theme.text)
+                                Text(Fmt.percent(asset.change, digits: 2))
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 6)
+                                    .frame(minWidth: 56, minHeight: 20)
+                                    .background(
+                                        asset.change >= 0 ? Theme.up : Theme.down,
+                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    )
+                            }
                         }
-                        Spacer(minLength: 4)
-                        VStack(alignment: .trailing, spacing: 3) {
-                            Text(priceText(asset))
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(Theme.text)
-                            Text(Fmt.percent(asset.change, digits: 2))
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .frame(minWidth: 56, minHeight: 20)
-                                .background(
-                                    asset.change >= 0 ? Theme.up : Theme.down,
-                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                )
-                        }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.vertical, 8)
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 16)
@@ -571,7 +611,13 @@ struct MarketView: View {
             sectionHeader("股票 · 全部")
             VStack(spacing: 0) {
                 ForEach(store.data.assets.filter { $0.kind == "stock" || $0.kind == "etf" }) { asset in
-                    MarketStockRow(asset: asset)
+                    Button {
+                        detailAsset = asset
+                    } label: {
+                        MarketStockRow(asset: asset)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     Divider().overlay(Theme.line).padding(.vertical, 8)
                 }
             }

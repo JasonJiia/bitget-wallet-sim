@@ -13,6 +13,7 @@ struct MarketSnapshot: Codable {
     var source: String?
     var quotes: [String: QuoteValue]
     var btc1mCloses: [Double]?
+    var spark: [String: [Double]]? = nil
 }
 
 struct MarketDataRequest {
@@ -46,7 +47,7 @@ final class MarketDataService {
     private var lastLiveSource = "历史快照"
 
     private static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
-    private static let cryptoKeys: [String] = ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI"]
+    private static let cryptoKeys: [String] = ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI", "HOME", "ICP", "ZEC"]
     private static let cryptoPerpOnlyKeys: [String] = ["VVV"]
     private static let yahooSymbols: [String: String] = ["DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225"]
     private static let sinaIndexCodes: [String: String] = ["NDX": "gb_$ndx", "SPX": "gb_$inx", "DJI": "gb_$dji", "HSI": "rt_hkHSI"]

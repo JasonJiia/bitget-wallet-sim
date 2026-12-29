@@ -197,7 +197,7 @@ struct HomeView: View {
         ) {
             ForEach(tileSymbols, id: \.self) { symbol in
                 if let asset = store.data.asset(symbol) {
-                    HomeTileView(asset: asset)
+                    HomeTileView(asset: asset, spark: store.sparkline(for: symbol))
                 }
             }
         }
@@ -497,6 +497,7 @@ struct HomeView: View {
 
 struct HomeTileView: View {
     let asset: DemoAsset
+    var spark: [CGFloat]? = nil
 
     private var title: String {
         asset.kind == "crypto" ? asset.symbol : asset.name
@@ -534,7 +535,7 @@ struct HomeTileView: View {
                 }
             }
             Sparkline(
-                values: sparkSeries(seed: asset.symbol, up: asset.change >= 0),
+                values: spark ?? sparkSeries(seed: asset.symbol, up: asset.change >= 0),
                 color: asset.change >= 0 ? Theme.up : Theme.down,
                 lineWidth: 1.4
             )
