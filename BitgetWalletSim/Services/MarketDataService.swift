@@ -31,6 +31,8 @@ struct MarketDataRequest {
 final class MarketDataService {
     var requestProvider: (() -> MarketDataRequest)?
     var onQuotes: (([String: QuoteValue], String) -> Void)?
+    /// Periodic real intraday series updates (symbol -> closes) for realistic sparklines.
+    var onSparklines: (([String: [Double]]) -> Void)?
 
     private let session: URLSession
     private let cacheURL: URL
@@ -44,6 +46,9 @@ final class MarketDataService {
     private var lastCacheSave: TimeInterval = 0
     private var yahooCursor = 0
     private var dexCursor = 0
+    private var sparkKeysCursor = 0
+    private var yahooSparkCursor = 0
+    private var refreshTick = 0
     private var lastLiveSource = "历史快照"
 
     private static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
@@ -143,6 +148,85 @@ final class MarketDataService {
 
         group.notify(queue: .main) { [weak self] in
             self?.isRefreshing = false
+        }
+        refreshTick += 1
+        if refreshTick % 8 == 0 {
+            refreshSparklines()
+        }
+    }
+
+    // MARK: - Real intraday sparkline refresh (every ~64s, small rotating batches)
+
+    private func refreshSparklines() {
+        let cryptoSparkKeys = ["BTC", "ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]
+        var result: [String: [Double]] = [:]
+        let lock = NSLock()
+        let group = DispatchGroup()
+
+        let baseCursor = sparkKeysCursor
+        for offset in 0..<3 {
+            let key = cryptoSparkKeys[(baseCursor + offset) % cryptoSparkKeys.count]
+            group.enter()
+            getJSON("https://api.bitget.com/api/v2/spot/market/candles?symbol=\(key)USDT&granularity=1min&limit=60") { [weak self] json in
+                defer { group.leave() }
+                guard let self, let obj = json as? [String: Any], let rows = obj["data"] as? [[Any]] else { return }
+                let closes: [Double] = rows.compactMap { row in
+                    row.count > 4 ? self.toDouble(row[4]) : nil
+                }
+                if closes.count > 2 {
+                    lock.lock()
+                    result[key] = closes
+                    lock.unlock()
+                }
+            }
+        }
+        sparkKeysCursor = (baseCursor + 3) % cryptoSparkKeys.count
+
+        // Rotate one Yahoo series every other sparkline refresh.
+        if refreshTick % 16 == 0 {
+            let yahooKeys = ["NVDA", "ANT", "TSLA", "QQQ", "MU", "AAPL", "XAU", "XAG", "NDX", "SPX", "DJI", "HSI", "DAX", "FTSE", "N225"]
+            let key = yahooKeys[yahooSparkCursor % yahooKeys.count]
+            yahooSparkCursor += 1
+            var ysym: String?
+            if let s = Self.yahooSymbols[key] {
+                ysym = s
+            } else if key == "XAU" {
+                ysym = "GC=F"
+            } else if key == "XAG" {
+                ysym = "SI=F"
+            } else if ["NDX", "SPX", "DJI", "HSI"].contains(key) {
+                let map = ["NDX": "^NDX", "SPX": "^GSPC", "DJI": "^DJI", "HSI": "^HSI"]
+                ysym = map[key]
+            } else if key == "ANT" {
+                ysym = "ANT"
+            } else {
+                ysym = key
+            }
+            if let ysym {
+                let encoded = ysym.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ysym
+                group.enter()
+                getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { [weak self] json in
+                    defer { group.leave() }
+                    guard let self,
+                          let obj = json as? [String: Any],
+                          let chart = obj["chart"] as? [String: Any],
+                          let results = chart["result"] as? [[String: Any]],
+                          let indicators = results.first?["indicators"] as? [String: Any],
+                          let quotes = indicators["quote"] as? [[String: Any]],
+                          let rawCloses = quotes.first?["close"] as? [Any] else { return }
+                    let closes: [Double] = rawCloses.compactMap { self.toDouble($0) }
+                    if closes.count > 2 {
+                        lock.lock()
+                        result[key] = closes
+                        lock.unlock()
+                    }
+                }
+            }
+        }
+
+        group.notify(queue: .main) { [weak self] in
+            guard let self, !result.isEmpty else { return }
+            self.onSparklines?(result)
         }
     }
 

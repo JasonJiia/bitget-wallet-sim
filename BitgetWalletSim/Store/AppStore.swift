@@ -68,6 +68,14 @@ final class AppStore: ObservableObject {
         service.onQuotes = { [weak self] quotes, source in
             self?.applyQuotes(quotes, source: source)
         }
+        service.onSparklines = { [weak self] spark in
+            guard let self else { return }
+            var updated = self.sparklines
+            for (key, values) in spark where values.count > 2 {
+                updated[key] = values.map { CGFloat($0) }
+            }
+            self.sparklines = updated
+        }
         service.start()
     }
 

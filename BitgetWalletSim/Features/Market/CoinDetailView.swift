@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// Coin / stock detail page with real Bitget candles (crypto) or a deterministic fallback chart.
 struct CoinDetailView: View {
@@ -56,6 +57,9 @@ struct CoinDetailView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .onAppear {
+            load()
+        }
+        .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
             load()
         }
     }
