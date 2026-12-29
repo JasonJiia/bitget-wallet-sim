@@ -107,21 +107,6 @@ final class AppStore: ObservableObject {
         if updated != data {
             data = updated
         }
-        // Keep the real intraday series shape and follow live price with its latest point.
-        if !quotes.isEmpty {
-            var series = sparklines
-            var changed = false
-            for (key, quote) in quotes where key != "CONTRACT" && key != "SPOT" {
-                if var values = series[key], !values.isEmpty {
-                    values[values.count - 1] = CGFloat(quote.price)
-                    series[key] = values
-                    changed = true
-                }
-            }
-            if changed {
-                sparklines = series
-            }
-        }
         if source != "实时行情" && liveSource != source {
             liveSource = source
         }

@@ -67,22 +67,44 @@ try:
 except Exception as e:
     print("  futures FAILED:", e)
 
-for sym in ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI", "HOME", "ICP", "ZEC"]:
+for sym in ["XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI", "HOME", "ICP", "ZEC"]:
     t = spot.get(sym + "USDT")
     if t:
         put(sym, fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
-# USDT / USDC reference
+# USDT / USDC / XAUT reference
 put("USDT", 1.0, 0.0)
 t = spot.get("USDCUSDT")
 put("USDC", fnum(t.get("lastPr"), 1.0) if t else 1.0, fnum(t.get("change24h"), 0) * 100 if t else 0.0)
-# VVV spot is missing on Bitget -> use USDT-M perp
+t = spot.get("XAUTUSDT")
+if t:
+    put("XAUT", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
+# Tokenized US stocks on Bitget spot (NVDA/TSLA/QQQ/SPY/AAPL)
+for key, sym in [("NVDA", "RNVDAUSDT"), ("TSLA", "RTSLAUSDT"),
+                 ("QQQ", "RQQQUSDT"), ("SPY", "RSPYUSDT"), ("AAPL", "RAAPLUSDT")]:
+    t = spot.get(sym)
+    if t:
+        put(key, fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
+        print(f"  {key} <- spot {sym} {t.get('lastPr')} {fnum(t.get('change24h'), 0) * 100:.2f}%")
+# USDT-M perpetuals matching official home tiles (BTC / ANT / XAU) + VVV perp-only
+t = fut.get("BTCUSDT")
+if t:
+    put("BTC", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
+    put("CONTRACT", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
+    print(f"  BTC <- mix BTCUSDT {t.get('lastPr')} {fnum(t.get('change24h'), 0) * 100:.2f}%")
+t = fut.get("ANTUSDT")
+if t:
+    put("ANT", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
+    print(f"  ANT <- mix ANTUSDT {t.get('lastPr')} {fnum(t.get('change24h'), 0) * 100:.2f}%")
+t = fut.get("XAUUSDT")
+if t:
+    price = fnum(t.get("lastPr"))
+    chg = fnum(t.get("change24h"), 0) * 100
+    for k2 in ("XAU", "XAUUSDT", "XAUUSD"):
+        put(k2, price, chg)
+    print(f"  XAU <- mix XAUUSDT {price} {chg:.2f}%")
 t = fut.get("VVVUSDT")
 if t:
     put("VVV", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
-
-t = fut.get("BTCUSDT")
-if t:
-    put("CONTRACT", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
 t = spot.get("TRXUSDT")
 if t:
     put("SPOT", fnum(t.get("lastPr")), fnum(t.get("change24h"), 0) * 100)
@@ -100,10 +122,10 @@ for granularity in ["1m"]:
 
 # ---------------------------------------------------------------- Sina batch
 print("Sina batch ...", flush=True)
-stock_syms = ["NVDA", "ANT", "TSLA", "QQQ", "MU", "AAPL", "GOOGL", "MSFT", "AMZN", "HOOD", "ORCL"]
+stock_syms = ["MU", "GOOGL", "MSFT", "AMZN", "HOOD", "ORCL"]
 fx_syms = ["USDJPY", "EURUSD", "GBPAUD", "GBPUSD", "USDCNH", "AUDUSD", "GBPCHF", "CHFJPY", "USDCAD", "USDHKD"]
 sina_list = ["fx_s" + x.lower() for x in fx_syms]
-sina_list += ["hf_GC", "hf_SI"]
+sina_list += ["hf_SI"]
 sina_list += ["gb_" + x.lower() for x in stock_syms]
 sina_list += ["gb_$ndx", "gb_$inx", "gb_$dji", "rt_hkHSI"]
 url = "https://hq.sinajs.cn/list=" + ",".join(sina_list)
@@ -121,7 +143,6 @@ try:
             continue
         f = payload.split(",")
         if name.startswith("gb_"):
-            # gb_$ndx / gb_$inx / gb_$dji or gb_nvda ...
             key = name[3:].upper()
             idx_map = {"$NDX": "NDX", "$INX": "SPX", "$DJI": "DJI"}
             key = idx_map.get(key, key)
@@ -131,13 +152,6 @@ try:
         elif name == "rt_hkHSI":
             if len(f) > 8:
                 put("HSI", fnum(f[6]), fnum(f[8], 0.0))
-        elif name == "hf_GC":
-            if len(f) > 7:
-                last, prev = fnum(f[0]), fnum(f[7])
-                if last and prev:
-                    chg = (last - prev) / prev * 100
-                    for k in ("XAU", "XAUT", "XAUUSDT", "XAUUSD"):
-                        put(k, last, chg)
         elif name.startswith("fx_s"):
             pair = name[4:].upper()
             if len(f) > 10:
@@ -151,23 +165,30 @@ except Exception as e:
 
 # ---------------------------------------------------------------- Yahoo (DAX / FTSE / N225)
 print("Yahoo ...", flush=True)
+yahoo_hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"}
 yahoo_map = {"DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225"}
 for key, ys in yahoo_map.items():
-    try:
-        enc = urllib.parse.quote(ys, safe="")
-        raw = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}?interval=5m&range=1d")
-        d = json.loads(raw)
-        meta = d["chart"]["result"][0]["meta"]
-        price = fnum(meta.get("regularMarketPrice"))
-        chg = fnum(meta.get("regularMarketChangePercent"))
-        if chg is None:
-            prev = fnum(meta.get("previousClose")) or fnum(meta.get("chartPreviousClose"))
-            if price and prev:
-                chg = (price - prev) / prev * 100
-        put(key, price, chg)
-        print(f"  {key}: {price} ({chg}%)")
-    except Exception as e:
-        print(f"  yahoo {key} FAILED: {e}")
+    enc = urllib.parse.quote(ys, safe="")
+    ok = False
+    for host in ["query2.finance.yahoo.com", "query1.finance.yahoo.com"]:
+        try:
+            raw = get(f"https://{host}/v8/finance/chart/{enc}?interval=5m&range=1d", headers=yahoo_hdr)
+            d = json.loads(raw)
+            meta = d["chart"]["result"][0]["meta"]
+            price = fnum(meta.get("regularMarketPrice"))
+            chg = fnum(meta.get("regularMarketChangePercent"))
+            if chg is None:
+                prev = fnum(meta.get("previousClose")) or fnum(meta.get("chartPreviousClose"))
+                if price and prev:
+                    chg = (price - prev) / prev * 100
+            put(key, price, chg)
+            print(f"  {key}: {price} ({chg}%)")
+            ok = True
+            break
+        except Exception as e:
+            time.sleep(0.4)
+    if not ok:
+        print(f"  yahoo {key} FAILED on both hosts")
 
 # ---------------------------------------------------------------- DexScreener onchain tokens
 print("DexScreener ...", flush=True)
@@ -192,7 +213,7 @@ for sym, mint in dex.items():
     except Exception as e:
         print(f"  dex {sym} FAILED: {e}")
 
-# ---------------------------------------------------------------- Sparkline history (real intraday closes)
+# ---------------------------------------------------------------- Sparkline history (24h hourly closes, no downsample)
 print("Sparkline history ...", flush=True)
 spark = {}
 
@@ -204,26 +225,54 @@ def downsample(vals, n=120):
     return [vals[min(int(i * step), len(vals) - 1)] for i in range(n)]
 
 
-for sym in ["BTC", "ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]:
+def fetch_bitget_closes(url):
+    d = json.loads(get(url))
+    if d.get("code") != "00000":
+        raise RuntimeError(f"Bitget code={d.get('code')} msg={d.get('msg')}")
+    dated = []
+    for r in (d.get("data") or []):
+        ts, close = fnum(r[0]), fnum(r[4])
+        if ts is not None and close is not None and close > 0:
+            dated.append((ts, close))
+    dated.sort(key=lambda x: x[0])
+    return [c for _, c in dated]
+
+
+# Official 4 home-tile sparklines: rolling 24h hourly closes (24 points, exact matching markets).
+home_tile_candles = [
+    ("BTC", "https://api.bitget.com/api/v2/mix/market/candles?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=1H&limit=24"),
+    ("NVDA", "https://api.bitget.com/api/v2/spot/market/candles?symbol=RNVDAUSDT&granularity=1h&limit=24"),
+    ("ANT", "https://api.bitget.com/api/v2/mix/market/candles?symbol=ANTUSDT&productType=USDT-FUTURES&granularity=1H&limit=24"),
+    ("XAU", "https://api.bitget.com/api/v2/mix/market/candles?symbol=XAUUSDT&productType=USDT-FUTURES&granularity=1H&limit=24"),
+]
+for key, curl in home_tile_candles:
     try:
-        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=1min&limit=240"))
-        closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+        closes = fetch_bitget_closes(curl)
         if closes:
-            spark[sym] = downsample(closes)
+            spark[key] = closes
+            print(f"  spark {key}: ok {len(closes)} (first={closes[0]}, last={closes[-1]})")
+        time.sleep(0.15)
+    except Exception as e:
+        print(f"  spark {key} FAILED: {e}")
+
+for sym in ["ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]:
+    try:
+        closes = fetch_bitget_closes(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=1h&limit=24")
+        if closes:
+            spark[sym] = closes
         time.sleep(0.15)
     except Exception as e:
         print(f"  spark {sym} FAILED: {e}")
 try:
-    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/candles?symbol=VVVUSDT&productType=USDT-FUTURES&granularity=1m&limit=60"))
-    closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
+    closes = fetch_bitget_closes("https://api.bitget.com/api/v2/mix/market/candles?symbol=VVVUSDT&productType=USDT-FUTURES&granularity=1H&limit=24")
     if closes:
-        spark["VVV"] = downsample(closes)
+        spark["VVV"] = closes
 except Exception as e:
     print("  spark VVV FAILED:", e)
 
 yahoo_spark = {
-    "NVDA": "NVDA", "ANT": "ANT", "TSLA": "TSLA", "QQQ": "QQQ", "MU": "MU", "AAPL": "AAPL",
-    "XAU": "GC=F", "XAG": "SI=F", "NDX": "^NDX", "SPX": "^GSPC", "DJI": "^DJI", "HSI": "^HSI",
+    "TSLA": "TSLA", "QQQ": "QQQ", "MU": "MU", "AAPL": "AAPL",
+    "XAG": "SI=F", "NDX": "^NDX", "SPX": "^GSPC", "DJI": "^DJI", "HSI": "^HSI",
     "DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225",
 }
 hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"}
@@ -245,54 +294,6 @@ for key, ysym in yahoo_spark.items():
             time.sleep(0.4)
     print(f"  spark {key}: {'ok ' + str(len(spark.get(key, [])))}" if got else f"  spark {key}: none")
     time.sleep(0.25)
-
-# ---------------------------------------------------------------- Official-source overrides (Bitget tokenized stocks + gold perp)
-print("Official Bitget sources for stocks/gold ...", flush=True)
-for key, sym in [("NVDA", "RNVDAUSDT"), ("ANT", "RANTUSDT"), ("TSLA", "RTSLAUSDT"),
-                 ("QQQ", "RQQQUSDT"), ("SPY", "RSPYUSDT"), ("AAPL", "RAAPLUSDT")]:
-    try:
-        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/tickers?symbol={sym}"))
-        row = (d.get("data") or [None])[0]
-        if isinstance(row, dict):
-            price = fnum(row.get("lastPr"))
-            chg = fnum(row.get("change24h"))
-            if price and price > 0:
-                put(key, price, (chg or 0) * 100)
-                print(f"  {key} <- {sym} {price} {(chg or 0) * 100:.2f}%")
-    except Exception as e:
-        print(f"  rstock {key} FAILED: {e}")
-
-try:
-    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/ticker?symbol=XAUUSDT&productType=USDT-FUTURES"))
-    row = (d.get("data") or [None])[0]
-    if isinstance(row, dict):
-        price = fnum(row.get("lastPr"))
-        chg = (fnum(row.get("change24h")) or 0) * 100
-        if price and price > 0:
-            for k2 in ("XAU", "XAUT", "XAUUSDT", "XAUUSD"):
-                put(k2, price, chg)
-            print(f"  XAU <- XAUUSDT perp {price} {chg:.2f}%")
-except Exception as e:
-    print(f"  xau FAILED: {e}")
-
-# Tokenized stock / gold sparklines from Bitget candles
-for key, sym in [("NVDA", "RNVDAUSDT"), ("ANT", "RANTUSDT")]:
-    try:
-        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}&granularity=1min&limit=240"))
-        closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
-        if closes:
-            spark[key] = downsample(closes, 120)
-            print(f"  spark {key} <- {sym} {len(spark[key])}")
-    except Exception as e:
-        print(f"  spark {key} FAILED: {e}")
-try:
-    d = json.loads(get("https://api.bitget.com/api/v2/mix/market/candles?symbol=XAUUSDT&productType=USDT-FUTURES&granularity=1m&limit=240"))
-    closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
-    if closes:
-        spark["XAU"] = downsample(closes, 120)
-        print(f"  spark XAU <- XAUUSDT perp {len(spark['XAU'])}")
-except Exception as e:
-    print(f"  spark XAU FAILED: {e}")
 
 # Always keep USDT stable reference if missing
 if "USDT" not in quotes:
