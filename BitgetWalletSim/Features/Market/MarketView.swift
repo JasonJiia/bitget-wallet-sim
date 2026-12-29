@@ -50,14 +50,14 @@ struct MarketView: View {
             .frame(height: 34)
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-            HStack(spacing: 2.5) {
+            HStack(spacing: 4) {
                 ForEach(0..<3, id: \.self) { _ in
-                    Circle().fill(Theme.text).frame(width: 4, height: 4)
+                    Circle().fill(Theme.text).frame(width: 3.5, height: 3.5)
                 }
             }
             .frame(width: 26, height: 26)
             .overlay(alignment: .topTrailing) {
-                Circle().fill(Theme.brand).frame(width: 6, height: 6).offset(x: -1, y: 0)
+                Circle().fill(Theme.brand).frame(width: 4, height: 4).offset(x: 4, y: -6)
             }
         }
         .padding(.horizontal, 16)
@@ -154,28 +154,28 @@ struct MarketView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("市场简报")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Text("更新于\(store.data.marketBriefDate)")
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.sub)
                 Spacer(minLength: 4)
                 HStack(spacing: 2) {
                     Text("更多")
-                        .font(.system(size: 11))
+                        .font(.system(size: 13))
                         .foregroundStyle(Theme.sub)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Theme.sub)
                 }
             }
             Text(store.data.marketBriefTitle)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Theme.text)
-                .lineSpacing(4)
+                .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
@@ -194,12 +194,12 @@ struct MarketView: View {
                     subFilter = (subFilter == pill) ? nil : pill
                 } label: {
                     Text(pill)
-                        .font(.system(size: 12, weight: subFilter == pill ? .semibold : .regular))
-                        .foregroundStyle(subFilter == pill ? Color.white : Theme.text)
+                        .font(.system(size: 15, weight: subFilter == pill ? .semibold : .regular))
+                        .foregroundStyle(subFilter == pill ? Theme.text : Theme.sub)
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
                         .background(
-                            subFilter == pill ? Theme.blackButton : Theme.tile,
+                            Theme.tile,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                         )
                 }
@@ -750,11 +750,11 @@ struct MarketView: View {
     private func sectionHeader(_ title: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 19, weight: .bold))
                 .foregroundStyle(Theme.text)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.sub)
         }
     }

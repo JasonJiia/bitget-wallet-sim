@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 final class AppStore: ObservableObject {
     @Published var data: DemoData {
@@ -9,7 +10,11 @@ final class AppStore: ObservableObject {
         didSet { updateTicker() }
     }
 
+    @Published var liveSource: String = "历史快照"
+    @Published var liveUpdated: Date?
+
     private var timer: Timer?
+    private var marketService: MarketDataService?
     private let fileURL: URL
 
     init() {
@@ -21,10 +26,62 @@ final class AppStore: ObservableObject {
         } else {
             data = DemoData.makeDefault()
         }
+
+        let service = MarketDataService()
+        marketService = service
+        service.requestProvider = { [weak self] in
+            guard let self else {
+                return MarketDataRequest(kindBySymbol: [:], symbols: [], contractSymbol: "BTCUSDT", spotKey: "TRXUSDT")
+            }
+            var kinds: [String: String] = [:]
+            var symbols: [String] = []
+            for asset in self.data.assets {
+                kinds[asset.symbol] = asset.kind
+                symbols.append(asset.symbol)
+            }
+            let spotKey = self.data.spotSymbol.replacingOccurrences(of: "/", with: "").uppercased()
+            return MarketDataRequest(
+                kindBySymbol: kinds,
+                symbols: symbols,
+                contractSymbol: self.data.contractSymbol,
+                spotKey: spotKey
+            )
+        }
+        service.onQuotes = { [weak self] quotes, source in
+            self?.applyQuotes(quotes, source: source)
+        }
+        service.start()
     }
 
     deinit {
         timer?.invalidate()
+        marketService?.stop()
+    }
+
+    /// Applies live or simulated quotes (keyed by asset symbol plus "CONTRACT" / "SPOT").
+    private func applyQuotes(_ quotes: [String: QuoteValue], source: String) {
+        var updated = data
+        for (key, quote) in quotes {
+            if key == "CONTRACT" {
+                updated.contractPrice = quote.price
+                updated.contractChange = quote.change
+            } else if key == "SPOT" {
+                updated.spotPrice = quote.price
+                updated.spotChange = quote.change
+            } else if let index = updated.assets.firstIndex(where: { $0.symbol == key }) {
+                updated.assets[index].price = quote.price
+                updated.assets[index].change = quote.change
+            }
+        }
+        if updated != data {
+            data = updated
+        }
+        if liveSource != source {
+            liveSource = source
+        }
+        if source.hasPrefix("实时") {
+            liveUpdated = Date()
+        }
     }
 
     private func save() {

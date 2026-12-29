@@ -12,8 +12,18 @@ struct DemoDataConsoleView: View {
     var body: some View {
         Form {
             Section {
-                Text("演示数据全部保存在本机，以 USDT 计价。修改后各页面实时生效。")
+                Text("演示数据全部保存在本机，以 USDT 计价。修改后各页面实时生效（联网行情会自动刷新价格）。")
                     .font(.system(size: 12))
+                    .foregroundStyle(Theme.sub)
+            }
+
+            Section("行情数据源") {
+                LabeledContent("当前数据源", value: store.liveSource)
+                if let updated = store.liveUpdated {
+                    LabeledContent("最近联网更新", value: updated.formatted(date: .omitted, time: .standard))
+                }
+                Text("优先联网获取实时行情（Bitget / 新浪财经 / Yahoo Finance / DexScreener，无需 API Key）；断网时使用内置真实历史快照并围绕真实价格做有界模拟波动。")
+                    .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
             }
 

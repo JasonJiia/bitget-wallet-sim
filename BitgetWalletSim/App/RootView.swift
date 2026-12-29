@@ -105,25 +105,25 @@ struct SimTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 18, weight: .bold))
-                            .frame(height: 20)
+                            .font(.system(size: 20, weight: .bold))
+                            .frame(height: 22)
                         Text(tab.title)
-                            .font(.system(size: 10, weight: selection == tab ? .semibold : .regular))
+                            .font(.system(size: 11, weight: selection == tab ? .semibold : .regular))
                     }
                     .foregroundStyle(selection == tab ? Theme.text : Theme.tabInactive)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
+                    .frame(height: 56)
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 8)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(Color.white)
                 .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 4)
         )
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 18)
         .padding(.bottom, 2)
     }
 }

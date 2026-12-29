@@ -159,7 +159,7 @@ struct HomeView: View {
 
     private var quickEntriesRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 17) {
+            HStack(alignment: .top, spacing: 9) {
                 ForEach(quickEntries.indices, id: \.self) { index in
                     let item = quickEntries[index]
                     VStack(spacing: 7) {
@@ -172,7 +172,7 @@ struct HomeView: View {
                             .foregroundStyle(Theme.text)
                             .fixedSize()
                     }
-                    .frame(width: 48)
+                    .frame(width: 60)
                 }
             }
             .padding(.horizontal, 16)
@@ -208,7 +208,7 @@ struct HomeView: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(Theme.tile)
                 Image(systemName: "building.columns.fill")
-                    .font(.system(size: 24))
+                    .font(.system(size: 27))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [Color(hex: 0xC9CDD3), Color(hex: 0x7C828B)],
@@ -217,34 +217,38 @@ struct HomeView: View {
                         )
                     )
             }
-            .frame(width: 46, height: 46)
+            .frame(width: 52, height: 52)
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text("交易在Bitget, 资产在托管商")
-                    .font(.system(size: 12))
+                    .font(.system(size: 15))
                     .foregroundStyle(Theme.sub)
                 Text("免开户资金托管正式上线")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.text)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing) {
                 Text("1/8")
-                    .font(.system(size: 11))
+                    .font(.system(size: 12))
                     .foregroundStyle(Theme.sub)
                 Spacer()
             }
         }
-        .padding(.horizontal, 12)
-        .frame(height: 64)
+        .padding(.horizontal, 14)
+        .frame(height: 90)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
                 .fill(Color.white)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
                         .stroke(Theme.line, lineWidth: 1)
                 )
         )
+        .overlay(alignment: .bottomTrailing) {
+            MascotBadge(size: 22)
+                .offset(x: -8, y: -4)
+        }
         .padding(.horizontal, 16)
         .padding(.top, 26)
     }
@@ -253,7 +257,7 @@ struct HomeView: View {
 
     private var categoryTabs: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .bottom, spacing: 22) {
+            HStack(alignment: .bottom, spacing: 16) {
                 ForEach(categories, id: \.self) { cat in
                     Button {
                         selectedCategory = cat
@@ -281,7 +285,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.top, 26)
+        .padding(.top, 32)
     }
 
     // MARK: - Category content

@@ -153,18 +153,18 @@ struct AssetsView: View {
                         .foregroundStyle(.white)
                 }
                 Text("交易账户")
-                    .font(.system(size: 15))
+                    .font(.system(size: 17))
                     .foregroundStyle(Theme.sub)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.sub)
             }
             Text("\(Fmt.grouped(btcValue(store.data.tradingAccountUSDT), digits: 2)) BTC")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text("今日盈亏 \(Fmt.grouped(store.data.todayPnLUSDT * store.data.cnyRate)) CNY")
-                .font(.system(size: 12))
+                .font(.system(size: 13))
                 .foregroundStyle(Theme.sub)
             Divider().overlay(Theme.line).padding(.vertical, 2)
             LazyVGrid(
@@ -178,18 +178,18 @@ struct AssetsView: View {
                 ForEach(["可用保证金", "未实现盈亏", "有效保证金", "占用保证金"], id: \.self) { label in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(label)
-                            .font(.system(size: 11))
+                            .font(.system(size: 13))
                             .foregroundStyle(Theme.sub)
                         Text("0.00 BTC")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(Theme.text)
                     }
                 }
             }
         }
         .padding(14)
-        .frame(width: 282, alignment: .leading)
-        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(width: 273, alignment: .leading)
+        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var earnAccountCard: some View {
@@ -201,35 +201,35 @@ struct AssetsView: View {
                         .frame(width: 22, height: 22)
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .font(.system(size: 11))
-                        .foregroundStyle(Theme.brand)
+                        .foregroundStyle(.white)
                 }
                 Text("理财")
-                    .font(.system(size: 15))
+                    .font(.system(size: 17))
                     .foregroundStyle(Theme.sub)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.sub)
             }
             Text("\(Fmt.grouped(btcValue(store.data.earnAccountUSDT), digits: 2)) BTC")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text("昨日收益 \(Fmt.grouped(0)) CNY")
-                .font(.system(size: 12))
+                .font(.system(size: 13))
                 .foregroundStyle(Theme.sub)
             Divider().overlay(Theme.line).padding(.vertical, 2)
             Text("纳指定投")
-                .font(.system(size: 12))
+                .font(.system(size: 13))
                 .foregroundStyle(Theme.sub)
             Text("一键定投 (QQQ)，把握美股科技龙头")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
-        .frame(width: 282, alignment: .leading)
-        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(width: 273, alignment: .leading)
+        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var holdingsSection: some View {
@@ -247,7 +247,7 @@ struct AssetsView: View {
                         ZStack(alignment: .topTrailing) {
                             Text(item)
                                 .font(.system(size: 14, weight: filter == item ? .semibold : .regular))
-                                .foregroundStyle(Theme.text)
+                                .foregroundStyle(filter == item ? Theme.text : Theme.sub)
                                 .padding(.horizontal, 12)
                                 .frame(height: 30)
                                 .background(

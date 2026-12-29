@@ -1,0 +1,475 @@
+import Foundation
+import CoreFoundation
+import Combine
+
+struct QuoteValue: Codable {
+    var price: Double
+    var change: Double
+}
+
+struct MarketSnapshot: Codable {
+    var generatedAt: String
+    var generatedAtEpoch: Int?
+    var source: String?
+    var quotes: [String: QuoteValue]
+    var btc1mCloses: [Double]?
+}
+
+struct MarketDataRequest {
+    var kindBySymbol: [String: String]
+    var symbols: [String]
+    var contractSymbol: String
+    var spotKey: String
+}
+
+/// Live market data engine (keyless public endpoints) with offline fallback.
+/// Primary sources: Bitget REST (crypto spot + USDT-M futures), Sina hq (US stocks/indices/HSI/FX/gold),
+/// Yahoo Finance chart (DAX/FTSE/N225), DexScreener (onchain tokens).
+/// Offline: bundled real snapshot (`market-snapshot.json`) + on-device cache + bounded simulated ticks
+/// anchored to the last real prices, so values never drift arbitrarily far from real data.
+final class MarketDataService {
+    var requestProvider: (() -> MarketDataRequest)?
+    var onQuotes: (([String: QuoteValue], String) -> Void)?
+
+    private let session: URLSession
+    private let cacheURL: URL
+    private var pollTimer: Timer?
+    private var simTimer: Timer?
+    private var isRefreshing = false
+    private var anchors: [String: QuoteValue] = [:]
+    private var deviations: [String: Double] = [:]
+    private var hasLive = false
+    private var started = false
+    private var lastCacheSave: TimeInterval = 0
+    private var yahooCursor = 0
+    private var dexCursor = 0
+    private var lastLiveSource = "历史快照"
+
+    private static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
+    private static let cryptoKeys: [String] = ["BTC", "XRP", "SOL", "USDGO", "NEAR", "DOGE", "ETH", "SKYAI"]
+    private static let cryptoPerpOnlyKeys: [String] = ["VVV"]
+    private static let yahooSymbols: [String: String] = ["DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225"]
+    private static let sinaIndexCodes: [String: String] = ["NDX": "gb_$ndx", "SPX": "gb_$inx", "DJI": "gb_$dji", "HSI": "rt_hkHSI"]
+    private static let metalKeys: [String] = ["XAU", "XAUT", "XAUUSDT", "XAUUSD"]
+    private static let dexMints: [(key: String, mint: String)] = [
+        ("Snape", "4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump"),
+        ("2027", "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump"),
+        ("CARDS", "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp")
+    ]
+
+    init() {
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 8
+        config.timeoutIntervalForResource = 20
+        config.httpMaximumConnectionsPerHost = 5
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        session = URLSession(configuration: config)
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        cacheURL = docs.appendingPathComponent("market-cache.json")
+    }
+
+    deinit {
+        pollTimer?.invalidate()
+        simTimer?.invalidate()
+    }
+
+    // MARK: - Lifecycle
+
+    func start() {
+        guard !started else { return }
+        started = true
+        loadInitialSnapshot()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+            self?.refresh()
+        }
+        simTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+            self?.simulateTick()
+        }
+        refresh()
+    }
+
+    func stop() {
+        started = false
+        pollTimer?.invalidate()
+        pollTimer = nil
+        simTimer?.invalidate()
+        simTimer = nil
+    }
+
+    private func loadInitialSnapshot() {
+        guard anchors.isEmpty else { return }
+        if let url = Bundle.main.url(forResource: "market-snapshot", withExtension: "json"),
+           let raw = try? Data(contentsOf: url),
+           let snapshot = try? JSONDecoder().decode(MarketSnapshot.self, from: raw) {
+            anchors = snapshot.quotes
+            lastLiveSource = "历史快照 \(snapshot.generatedAt.prefix(16))"
+            emit(snapshot.quotes, source: lastLiveSource)
+        }
+        if let raw = try? Data(contentsOf: cacheURL),
+           let cache = try? JSONDecoder().decode(MarketSnapshot.self, from: raw),
+           !cache.quotes.isEmpty {
+            for (key, value) in cache.quotes where value.price > 0 {
+                anchors[key] = value
+            }
+            lastLiveSource = "本地缓存"
+            emit(anchors, source: lastLiveSource)
+        }
+    }
+
+    // MARK: - Polling
+
+    private func refresh() {
+        guard !isRefreshing, let request = requestProvider?() else { return }
+        isRefreshing = true
+        let group = DispatchGroup()
+
+        group.enter()
+        fetchBitget(request) { group.leave() }
+
+        group.enter()
+        fetchSina(request) { group.leave() }
+
+        group.enter()
+        fetchYahooNext(request) { group.leave() }
+
+        group.enter()
+        fetchDexNext { group.leave() }
+
+        group.notify(queue: .main) { [weak self] in
+            self?.isRefreshing = false
+        }
+    }
+
+    private func emit(_ quotes: [String: QuoteValue], source: String) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onQuotes?(quotes, source)
+        }
+    }
+
+    private func ingest(_ quotes: [String: QuoteValue], source: String) {
+        guard !quotes.isEmpty else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            for (key, value) in quotes where value.price > 0 {
+                self.anchors[key] = value
+                self.deviations[key] = 0
+            }
+            self.hasLive = true
+            self.lastLiveSource = source
+            self.onQuotes?(quotes, source)
+            self.saveCacheIfNeeded()
+        }
+    }
+
+    private func saveCacheIfNeeded() {
+        let now = Date().timeIntervalSince1970
+        guard now - lastCacheSave >= 10 else { return }
+        lastCacheSave = now
+        let snapshot = MarketSnapshot(
+            generatedAt: ISO8601DateFormatter().string(from: Date()),
+            generatedAtEpoch: Int(now),
+            source: "live-cache",
+            quotes: anchors,
+            btc1mCloses: nil
+        )
+        if let raw = try? JSONEncoder().encode(snapshot) {
+            try? raw.write(to: cacheURL, options: .atomic)
+        }
+    }
+
+    // MARK: - Simulated ticks between polls / offline
+
+    private func simulateTick() {
+        guard !anchors.isEmpty else { return }
+        let source = hasLive ? "实时行情" : lastLiveSource
+        var out: [String: QuoteValue] = [:]
+        for (key, value) in anchors {
+            var dev = deviations[key] ?? 0
+            let vol = max(0.00005, min(0.0015, abs(value.change) / 100.0 * 0.05 + 0.00012))
+            let noise = Double.random(in: -1...1) * vol
+            dev = dev + noise - dev * 0.08
+            let band = max(0.0003, min(0.0025, abs(value.change) / 100.0 * 0.25 + 0.0004))
+            dev = max(-band, min(band, dev))
+            deviations[key] = dev
+            out[key] = QuoteValue(price: value.price * (1 + dev), change: value.change + dev * 100)
+        }
+        onQuotes?(out, source)
+    }
+
+    // MARK: - HTTP helpers
+
+    private func getJSON(_ urlString: String, headers: [String: String] = [:], completion: @escaping (Any?) -> Void) {
+        guard let url = URL(string: urlString) else {
+            completion(nil)
+            return
+        }
+        var request = URLRequest(url: url)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
+        for (key, value) in headers {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        session.dataTask(with: request) { data, _, _ in
+            var json: Any?
+            if let data, let parsed = try? JSONSerialization.jsonObject(with: data) {
+                json = parsed
+            }
+            completion(json)
+        }.resume()
+    }
+
+    private func getData(_ urlString: String, headers: [String: String] = [:], completion: @escaping (Data?) -> Void) {
+        guard let url = URL(string: urlString) else {
+            completion(nil)
+            return
+        }
+        var request = URLRequest(url: url)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
+        for (key, value) in headers {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        session.dataTask(with: request) { data, _, _ in
+            completion(data)
+        }.resume()
+    }
+
+    private func toDouble(_ any: Any?) -> Double? {
+        if let d = any as? Double { return d }
+        if let i = any as? Int { return Double(i) }
+        if let s = any as? String { return Double(s) }
+        return nil
+    }
+
+    // MARK: - Bitget (crypto spot + USDT-M futures)
+
+    private func fetchBitget(_ request: MarketDataRequest, completion: @escaping () -> Void) {
+        var result: [String: QuoteValue] = [:]
+        let lock = NSLock()
+        let inner = DispatchGroup()
+
+        inner.enter()
+        getJSON("https://api.bitget.com/api/v2/spot/market/tickers") { json in
+            defer { inner.leave() }
+            guard let obj = json as? [String: Any],
+                  let rows = obj["data"] as? [[String: Any]] else { return }
+            var map: [String: QuoteValue] = [:]
+            for row in rows {
+                guard let symbol = row["symbol"] as? String,
+                      let price = self.toDouble(row["lastPr"]), price > 0 else { continue }
+                let change = (self.toDouble(row["change24h"]) ?? 0) * 100
+                map[symbol] = QuoteValue(price: price, change: change)
+            }
+            lock.lock()
+            for key in Self.cryptoKeys {
+                if let quote = map[key + "USDT"] {
+                    result[key] = quote
+                }
+            }
+            if let usdc = map["USDCUSDT"] {
+                result["USDC"] = usdc
+            }
+            result["USDT"] = QuoteValue(price: 1.0, change: 0.0)
+            if let spot = map[request.spotKey.uppercased()] {
+                result["SPOT"] = spot
+            }
+            lock.unlock()
+        }
+
+        inner.enter()
+        getJSON("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES") { json in
+            defer { inner.leave() }
+            guard let obj = json as? [String: Any],
+                  let rows = obj["data"] as? [[String: Any]] else { return }
+            var map: [String: QuoteValue] = [:]
+            for row in rows {
+                guard let symbol = row["symbol"] as? String,
+                      let price = self.toDouble(row["lastPr"]), price > 0 else { continue }
+                let change = (self.toDouble(row["change24h"]) ?? 0) * 100
+                map[symbol] = QuoteValue(price: price, change: change)
+            }
+            lock.lock()
+            for key in Self.cryptoPerpOnlyKeys {
+                if let quote = map[key + "USDT"] {
+                    result[key] = quote
+                }
+            }
+            if let contract = map[request.contractSymbol.uppercased()] {
+                result["CONTRACT"] = contract
+            }
+            lock.unlock()
+        }
+
+        inner.notify(queue: .main) { [weak self] in
+            self?.ingest(result, source: "实时行情 (Bitget)")
+            completion()
+        }
+    }
+
+    // MARK: - Sina (US stocks/ETFs, indices, HSI, FX, gold futures)
+
+    private func fetchSina(_ request: MarketDataRequest, completion: @escaping () -> Void) {
+        var codeToKey: [String: String] = [:]
+        var list: [String] = []
+        var wantsGold = false
+
+        for symbol in request.symbols {
+            let kind = request.kindBySymbol[symbol] ?? ""
+            switch kind {
+            case "stock", "etf":
+                let code = "gb_" + symbol.lowercased()
+                codeToKey[code] = symbol
+                list.append(code)
+            case "fx":
+                let code = "fx_s" + symbol.lowercased()
+                codeToKey[code] = symbol
+                list.append(code)
+            case "index":
+                if let code = Self.sinaIndexCodes[symbol] {
+                    codeToKey[code] = symbol
+                    list.append(code)
+                }
+            case "metal", "related":
+                if symbol.hasPrefix("XAU") || symbol == "XAU" {
+                    wantsGold = true
+                }
+            default:
+                break
+            }
+        }
+        if wantsGold {
+            list.append("hf_GC")
+        }
+        guard !list.isEmpty else {
+            completion()
+            return
+        }
+
+        let urlString = "https://hq.sinajs.cn/list=" + list.joined(separator: ",")
+        getData(urlString, headers: ["Referer": "https://finance.sina.com.cn/"]) { [weak self] data in
+            guard let self else {
+                completion()
+                return
+            }
+            guard let data else {
+                completion()
+                return
+            }
+            let gb = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+            let text = String(data: data, encoding: gb) ?? ""
+            var result: [String: QuoteValue] = [:]
+            for piece in text.split(separator: ";") {
+                let line = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard let nameRange = line.range(of: "hq_str_"),
+                      let eqRange = line.range(of: "=") else { continue }
+                let name = String(line[nameRange.upperBound..<eqRange.lowerBound])
+                let payload = line[eqRange.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: "\" "))
+                let fields = payload.components(separatedBy: ",")
+                if name == "hf_GC" {
+                    guard fields.count > 7, let last = self.toDouble(fields[0]), let prev = self.toDouble(fields[7]), prev != 0 else { continue }
+                    let change = (last - prev) / prev * 100
+                    for key in Self.metalKeys {
+                        result[key] = QuoteValue(price: last, change: change)
+                    }
+                } else if name == "rt_hkHSI" {
+                    guard fields.count > 8, let price = self.toDouble(fields[6]), price > 0 else { continue }
+                    let change = self.toDouble(fields[8]) ?? 0
+                    result["HSI"] = QuoteValue(price: price, change: change)
+                } else if name.hasPrefix("gb_") {
+                    guard let key = codeToKey[name], fields.count > 2,
+                          let price = self.toDouble(fields[1]), price > 0 else { continue }
+                    let change = self.toDouble(fields[2]) ?? 0
+                    result[key] = QuoteValue(price: price, change: change)
+                } else if name.hasPrefix("fx_s") {
+                    guard let key = codeToKey[name], fields.count > 10,
+                          let price = self.toDouble(fields[8]), price > 0 else { continue }
+                    var change = self.toDouble(fields[10]) ?? 0
+                    if let prev = self.toDouble(fields[3]), prev != 0 {
+                        change = (price - prev) / prev * 100
+                    }
+                    result[key] = QuoteValue(price: price, change: change)
+                }
+            }
+            self.ingest(result, source: "实时行情 (新浪财经)")
+            completion()
+        }
+    }
+
+    // MARK: - Yahoo (DAX / FTSE / N225), rotating one symbol per tick
+
+    private func fetchYahooNext(_ request: MarketDataRequest, completion: @escaping () -> Void) {
+        let candidates = ["DAX", "FTSE", "N225"].filter { request.kindBySymbol[$0] == "index" }
+        guard !candidates.isEmpty else {
+            completion()
+            return
+        }
+        let key = candidates[yahooCursor % candidates.count]
+        yahooCursor += 1
+        guard let yahooSymbol = Self.yahooSymbols[key] else {
+            completion()
+            return
+        }
+        let encoded = yahooSymbol.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? yahooSymbol
+
+        let parse: (Any?) -> QuoteValue? = { json in
+            guard let obj = json as? [String: Any],
+                  let chart = obj["chart"] as? [String: Any],
+                  let results = chart["result"] as? [[String: Any]],
+                  let meta = results.first?["meta"] as? [String: Any],
+                  let price = self.toDouble(meta["regularMarketPrice"]), price > 0 else { return nil }
+            if let change = self.toDouble(meta["regularMarketChangePercent"]) {
+                return QuoteValue(price: price, change: change)
+            }
+            let prev = self.toDouble(meta["previousClose"]) ?? self.toDouble(meta["chartPreviousClose"])
+            if let prev, prev > 0 {
+                return QuoteValue(price: price, change: (price - prev) / prev * 100)
+            }
+            return QuoteValue(price: price, change: 0)
+        }
+
+        getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { [weak self] json in
+            guard let self else {
+                completion()
+                return
+            }
+            if let quote = parse(json) {
+                self.ingest([key: quote], source: "实时行情 (Yahoo Finance)")
+                completion()
+                return
+            }
+            self.getJSON("https://query2.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { json2 in
+                if let quote = parse(json2) {
+                    self.ingest([key: quote], source: "实时行情 (Yahoo Finance)")
+                }
+                completion()
+            }
+        }
+    }
+
+    // MARK: - DexScreener (onchain tokens), rotating one token per tick
+
+    private func fetchDexNext(completion: @escaping () -> Void) {
+        let item = Self.dexMints[dexCursor % Self.dexMints.count]
+        dexCursor += 1
+        getJSON("https://api.dexscreener.com/latest/dex/tokens/\(item.mint)") { [weak self] json in
+            defer { completion() }
+            guard let self else { return }
+            guard let obj = json as? [String: Any],
+                  let pairs = obj["pairs"] as? [[String: Any]], !pairs.isEmpty else { return }
+            var best: [String: Any]?
+            var bestLiquidity = -1.0
+            for pair in pairs {
+                guard let price = self.toDouble(pair["priceUsd"]), price > 0 else { continue }
+                _ = price
+                let liquidity = self.toDouble((pair["liquidity"] as? [String: Any])?["usd"]) ?? 0
+                if liquidity > bestLiquidity {
+                    bestLiquidity = liquidity
+                    best = pair
+                }
+            }
+            guard let best, let price = self.toDouble(best["priceUsd"]), price > 0 else { return }
+            let change = self.toDouble((best["priceChange"] as? [String: Any])?["h24"]) ?? 0
+            self.ingest([item.key: QuoteValue(price: price, change: change)], source: "实时行情 (DexScreener)")
+        }
+    }
+}
