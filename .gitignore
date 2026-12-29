@@ -7,5 +7,6 @@ xcuserdata/
 # Local reference material and scratch research (not required to build)
 .research/
 reference/
+refer/
 secrets/
 dist/

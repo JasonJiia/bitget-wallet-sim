@@ -1,0 +1,60 @@
+name: Build Bitget Wallet unsigned IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'BitgetWalletApp/**'
+      - 'project.yml'
+      - '.github/workflows/build-wallet-ipa.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build BitgetWalletApp unsigned archive
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project BitgetWalletSim.xcodeproj \
+            -scheme BitgetWalletApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/BitgetWalletApp.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedDataWallet" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/BitgetWalletApp.xcarchive/Products/Applications/BitgetWalletApp.app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/BitgetWallet-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/BitgetWallet-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BitgetWallet-unsigned-ipa
+          path: BitgetWallet-unsigned.ipa
+          if-no-files-found: error

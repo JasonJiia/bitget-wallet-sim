@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-29T19:35:09+08:00",
+  "generatedAtEpoch": 1798544109,
+  "quotes": {
+    "2027": {
+      "change": 263.0,
+      "price": 0.001641
+    },
+    "BGB": {
+      "change": -0.092,
+      "price": 1.1986
+    },
+    "BNB": {
+      "change": 0.791,
+      "price": 460.19
+    },
+    "BTC": {
+      "change": 0.0,
+      "price": 48353.23
+    },
+    "CIBR": {
+      "change": -0.14,
+      "price": 119.03
+    },
+    "DJI": {
+      "change": -0.11,
+      "price": 50481.9219
+    },
+    "ETH": {
+      "change": 0.824,
+      "price": 1550.91
+    },
+    "GMC": {
+      "change": 109.57,
+      "price": 0.001194
+    },
+    "GOOGL": {
+      "change": -0.94,
+      "price": 290.16
+    },
+    "MAGMA": {
+      "change": 12.64,
+      "price": 1.38
+    },
+    "META": {
+      "change": -1.06,
+      "price": 729.11
+    },
+    "NDX": {
+      "change": -0.28,
+      "price": 27924.6346
+    },
+    "PCT": {
+      "change": 18.42,
+      "price": 0.0002806
+    },
+    "PFG": {
+      "change": -0.1,
+      "price": 99.38
+    },
+    "QUANT": {
+      "change": 23166.47,
+      "price": 0.0004018
+    },
+    "SOL": {
+      "change": 1.379,
+      "price": 59.56
+    },
+    "SPX": {
+      "change": -0.16,
+      "price": 7418.9702
+    },
+    "TRX": {
+      "change": 0.59,
+      "price": 0.28621
+    },
+    "VVV": {
+      "change": 17.322,
+      "price": 38.241
+    },
+    "量子猫": {
+      "change": 30.6,
+      "price": 0.005299
+    }
+  },
+  "source": "Bitget + Sina + DexScreener + Wallet ref"
+}
