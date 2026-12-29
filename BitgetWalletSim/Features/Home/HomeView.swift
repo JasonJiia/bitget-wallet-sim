@@ -295,10 +295,10 @@ struct HomeView: View {
     private var tileGrid: some View {
         LazyVGrid(
             columns: [
-                GridItem(.flexible(), spacing: 10),
-                GridItem(.flexible(), spacing: 10)
+                GridItem(.flexible(), spacing: 8),
+                GridItem(.flexible(), spacing: 8)
             ],
-            spacing: 10
+            spacing: 8
         ) {
             ForEach(tileSymbols, id: \.self) { symbol in
                 if let asset = store.data.asset(symbol) {
@@ -663,46 +663,49 @@ struct HomeTileView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+        ZStack(alignment: .topTrailing) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                     Text(asset.kindLabel)
-                        .font(.system(size: 11))
+                        .font(.system(size: 10))
                         .foregroundStyle(Theme.sub)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                 }
-                .layoutPriority(1)
-                Spacer(minLength: 4)
-                Sparkline(
-                    values: spark ?? sparkSeries(seed: asset.symbol, up: asset.change >= 0),
-                    color: asset.change >= 0 ? Theme.up : Theme.down,
-                    lineWidth: 1.4
-                )
-                .frame(width: 48, height: 24)
+                .padding(.trailing, 48)
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(priceText)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .minimumScaleFactor(0.8)
+                        .lineLimit(1)
+                    Text(Fmt.percent(asset.change))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
             }
-            Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(priceText)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                    .minimumScaleFactor(0.75)
-                    .lineLimit(1)
-                Text(Fmt.percent(asset.change))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
-                    .lineLimit(1)
-            }
+            .padding(.horizontal, 12)
+            .padding(.top, 11)
+            .padding(.bottom, 12)
+            Sparkline(
+                values: spark ?? sparkSeries(seed: asset.symbol, up: asset.change >= 0),
+                color: asset.change >= 0 ? Theme.up : Theme.down,
+                lineWidth: 1.4
+            )
+            .frame(width: 42, height: 20)
+            .padding(.top, 12)
+            .padding(.trailing, 12)
         }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 76)
+        .frame(height: 72)
         .background(Theme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
