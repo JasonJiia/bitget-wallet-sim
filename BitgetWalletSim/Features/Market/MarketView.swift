@@ -126,7 +126,7 @@ struct MarketView: View {
             filterGrid
                 .padding(.top, subFilter == nil ? 24 : 0)
             if subFilter == nil || subFilter == "加密货币" {
-                cryptoSection.padding(.top, 13)
+                cryptoSection.padding(.top, 21)
             }
             if subFilter == nil || subFilter == "股票" {
                 stocksSection.padding(.top, 22)
@@ -148,11 +148,11 @@ struct MarketView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 17)
+        .padding(.top, 21)
     }
 
     private var briefCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("市场简报")
                     .font(.system(size: 18, weight: .semibold))
@@ -173,10 +173,10 @@ struct MarketView: View {
             Text(store.data.marketBriefTitle)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.text)
-                .lineSpacing(4)
+                .lineSpacing(6)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
@@ -195,10 +195,10 @@ struct MarketView: View {
                     subFilter = (subFilter == pill) ? nil : pill
                 } label: {
                     Text(pill)
-                        .font(.system(size: 15, weight: subFilter == pill ? .semibold : .regular))
+                        .font(.system(size: 14, weight: subFilter == pill ? .semibold : .regular))
                         .foregroundStyle(subFilter == pill ? Theme.text : Theme.sub)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 28)
+                        .frame(height: 24)
                         .background(
                             Theme.tile,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
