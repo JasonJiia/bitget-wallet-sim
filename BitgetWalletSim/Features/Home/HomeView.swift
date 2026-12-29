@@ -210,10 +210,7 @@ struct HomeView: View {
             .font(.system(size: 13, weight: .medium))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            Text(store.data.promoCountdownText)
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.sub)
-                .monospacedDigit()
+            PromoCountdownText(store.data.promoCountdownText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
@@ -794,6 +791,54 @@ struct FeedPromoCard: View {    let icon: String
                         .stroke(Theme.line, lineWidth: 1)
                 )
         )
+    }
+}
+
+/// Ticking countdown for the home promo banner. Parses "6D : 11 : 17 : 31" and counts down every second.
+struct PromoCountdownText: View {
+    let raw: String
+    private let baseDate = Date()
+    private let baseSeconds: Int?
+
+    init(_ raw: String) {
+        self.raw = raw
+        self.baseSeconds = Self.parse(raw)
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if let base = baseSeconds {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let elapsed = max(0, Int(context.date.timeIntervalSince(baseDate)))
+                Text(Self.format(max(base - elapsed, 0)))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.sub)
+                    .monospacedDigit()
+            }
+        } else {
+            Text(raw)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.sub)
+                .monospacedDigit()
+        }
+    }
+
+    static func parse(_ text: String) -> Int? {
+        let parts = text.components(separatedBy: ":").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 4 else { return nil }
+        let dayText = parts[0].replacingOccurrences(of: "D", with: "").trimmingCharacters(in: .whitespaces)
+        guard let days = Int(dayText), let hours = Int(parts[1]), let minutes = Int(parts[2]), let seconds = Int(parts[3]) else {
+            return nil
+        }
+        return days * 86400 + hours * 3600 + minutes * 60 + seconds
+    }
+
+    static func format(_ total: Int) -> String {
+        let d = total / 86400
+        let h = (total % 86400) / 3600
+        let m = (total % 3600) / 60
+        let s = total % 60
+        return String(format: "%dD : %02d : %02d : %02d", d, h, m, s)
     }
 }
 
