@@ -167,7 +167,7 @@ struct AssetsView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.sub)
             }
-            Text("\(Fmt.grouped(btcValue(store.data.tradingAccountUSDT), digits: 2)) BTC")
+            Text("\(accountAmount(store.data.tradingAccountUSDT))")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text("今日盈亏 \(Fmt.grouped(store.data.todayPnLUSDT * store.data.cnyRate)) CNY")
@@ -187,7 +187,7 @@ struct AssetsView: View {
                         Text(label)
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.sub)
-                        Text("0.00 BTC")
+                        Text(store.valuationInUSDT ? "0.00 USDT" : "0.00 BTC")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(Theme.text)
                     }
@@ -218,7 +218,7 @@ struct AssetsView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.sub)
             }
-            Text("\(Fmt.grouped(btcValue(store.data.earnAccountUSDT), digits: 2)) BTC")
+            Text("\(accountAmount(store.data.earnAccountUSDT))")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text("昨日收益 \(Fmt.grouped(0)) CNY")
@@ -329,6 +329,13 @@ struct AssetsView: View {
 
     private func btcValue(_ usdt: Double) -> Double {
         usdt / max(store.data.btcPrice, 0.0001)
+    }
+
+    private func accountAmount(_ usdt: Double) -> String {
+        if store.valuationInUSDT {
+            return "\(Fmt.grouped(usdt)) USDT"
+        }
+        return "\(Fmt.grouped(btcValue(usdt), digits: 2)) BTC"
     }
 }
 

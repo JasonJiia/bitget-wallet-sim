@@ -18,7 +18,20 @@ struct ProfileView: View {
         ("闪兑", "arrow.left.arrow.right"),
         ("充值", "arrow.down.to.line"),
         ("Crypto Card", "creditcard.fill"),
-        ("活动中心", "sparkles")
+        ("活动中心", "sparkles"),
+        ("打新专区", "seal.fill"),
+        ("Bitget 支付", "dollarsign.circle.fill"),
+        ("PoolX", "drop.fill"),
+        ("俱乐部争霸赛", "crown.fill"),
+        ("Super Pairs", "circle.hexagongrid.fill"),
+        ("合约", "chart.bar.fill"),
+        ("Launchpool", "leaf.fill"),
+        ("策略交易", "wand.and.stars"),
+        ("美股热点雷达", "dot.radiowaves.left.and.right"),
+        ("一百万奖励", "gift.circle.fill"),
+        ("选股器", "slider.horizontal.3"),
+        ("免开户资金托管", "building.columns.fill"),
+        ("MCP", "puzzlepiece.extension.fill")
     ]
 
     var body: some View {
@@ -226,10 +239,24 @@ struct ProfileView: View {
                             .font(.system(size: 11))
                             .foregroundStyle(Theme.text)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
+            Button {
+            } label: {
+                HStack(spacing: 4) {
+                    Text("更多服务")
+                        .font(.system(size: 15, weight: .medium))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundStyle(Theme.sub)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 6)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.top, 26)

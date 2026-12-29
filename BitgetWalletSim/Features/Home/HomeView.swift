@@ -6,6 +6,7 @@ struct HomeView: View {
     @State private var selectedFeed = "活动"
     @State private var showAddWatchlist = false
     @State private var showProfile = false
+    @State private var feedCategory = "全部"
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -15,9 +16,9 @@ struct HomeView: View {
     private let quickEntries: [(String, String)] = [
         ("理财狂欢季", "chart.line.uptrend.xyaxis"),
         ("福利中心", "gift.fill"),
-        ("卡券中心", "ticket.fill"),
-        ("C2C买币", "person.2.fill"),
+        ("邀请好友", "person.badge.plus"),
         ("合约活动", "doc.text.fill"),
+        ("C2C买币", "person.2.fill"),
         ("更多", "square.grid.2x2.fill")
     ]
 
@@ -152,10 +153,10 @@ struct HomeView: View {
     private var promoBox: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 0) {
-                Text("首次充值 ≥ ").foregroundStyle(Theme.text)
-                Text("200").foregroundStyle(Theme.brand)
+                Text("首笔交易 ≥ ").foregroundStyle(Theme.text)
+                Text("100").foregroundStyle(Theme.brand)
                 Text(" USDT 可得").foregroundStyle(Theme.text)
-                Text("300").foregroundStyle(Theme.brand)
+                Text("400").foregroundStyle(Theme.brand)
                 Text("福利金").foregroundStyle(Theme.text)
             }
             .font(.system(size: 13, weight: .medium))
@@ -421,7 +422,27 @@ struct HomeView: View {
                 )
             }
         } else {
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(["全部", "加密货币", "股票", "商品外汇", "宏观"], id: \.self) { chip in
+                            Button {
+                                feedCategory = chip
+                            } label: {
+                                Text(chip)
+                                    .font(.system(size: 12, weight: feedCategory == chip ? .semibold : .regular))
+                                    .foregroundStyle(feedCategory == chip ? Theme.text : Theme.sub)
+                                    .padding(.horizontal, 8)
+                                    .frame(height: 26)
+                                    .background(
+                                        feedCategory == chip ? Theme.tile : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
                 ForEach(feedNews.indices, id: \.self) { index in
                     let item = feedNews[index]
                     FeedNewsCard(title: item.0, source: item.1, time: item.2, icon: item.3)
