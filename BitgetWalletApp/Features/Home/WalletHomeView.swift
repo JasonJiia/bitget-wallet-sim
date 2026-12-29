@@ -7,7 +7,6 @@ struct WalletHomeView: View {
     let onOpenDrawer: () -> Void
     let onOpenDeposit: () -> Void
     let onOpenSearch: () -> Void
-    let onOpenConsole: () -> Void
     let onOpenAmountEditor: () -> Void
     let onCopyAddress: () -> Void
     let onSwitchTab: (WalletTab) -> Void
@@ -51,42 +50,39 @@ struct WalletHomeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Fixed top header bar (compact alignment close to status bar)
-            VStack(spacing: 6) {
-                WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 0)
-                HStack(spacing: 10) {
-                    Button(action: onOpenDrawer) {
-                        RobotAvatarView(size: 36)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: onOpenSearch) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(WalletTheme.sub)
-                            Text("全局搜索")
-                                .font(.system(size: 15))
-                                .foregroundStyle(WalletTheme.sub)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(height: 36)
-                        .background(WalletTheme.card, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: onOpenDeposit) {
-                        Image(systemName: "gift")
-                            .font(.system(size: 20, weight: .regular))
-                            .foregroundStyle(WalletTheme.text)
-                            .frame(width: 32, height: 32)
-                    }
-                    .buttonStyle(.plain)
+            // Fixed top header bar (brand mark lives inside status bar in WalletRootView)
+            HStack(spacing: 10) {
+                Button(action: onOpenDrawer) {
+                    RobotAvatarView(size: 36)
                 }
-                .padding(.horizontal, 16)
+                .buttonStyle(.plain)
+
+                Button(action: onOpenSearch) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(WalletTheme.sub)
+                        Text("全局搜索")
+                            .font(.system(size: 15))
+                            .foregroundStyle(WalletTheme.sub)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: 38)
+                    .background(WalletTheme.card, in: Capsule())
+                }
+                .buttonStyle(.plain)
+
+                Button(action: onOpenDeposit) {
+                    Image(systemName: "gift")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(WalletTheme.text)
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.plain)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 5)
             .padding(.bottom, 8)
             .background(WalletTheme.bg)
             .zIndex(2)
@@ -396,7 +392,7 @@ struct WalletHomeView: View {
 
     /// Seamless unified split Long/Short capsule balanced on a cyan triangle fulcrum.
     private var bannerPreIPO: some View {
-        bannerShell {
+        bannerShell(bg: Color(hex: 0xE6F9FC)) {
             HStack {
                 Text("Kraken、Polymarket 等热门 pre-IPO 合约现已上线")
                     .font(.system(size: 15, weight: .medium))

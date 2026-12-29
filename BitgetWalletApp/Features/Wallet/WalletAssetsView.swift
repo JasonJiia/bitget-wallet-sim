@@ -7,7 +7,6 @@ struct WalletAssetsView: View {
     let onOpenDeposit: () -> Void
     let onOpenSearch: () -> Void
     let onCopyAddress: () -> Void
-    let onOpenConsole: () -> Void
     let onOpenAmountEditor: () -> Void
 
     @AppStorage("wallet_seen_stablecoin_tip") private var seenStablecoinTip = false
@@ -20,37 +19,34 @@ struct WalletAssetsView: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                // Fixed top bar
-                VStack(spacing: 6) {
-                    WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                        .padding(.top, 0)
-                    HStack(spacing: 10) {
-                        Button(action: onOpenDrawer) {
-                            RobotAvatarView(size: 36)
-                        }
-                        .buttonStyle(.plain)
-
-                        Button(action: onOpenSearch) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "magnifyingglass")
-                                    .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(WalletTheme.sub)
-                                Text("全局搜索")
-                                    .font(.system(size: 15))
-                                    .foregroundStyle(WalletTheme.sub)
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.horizontal, 14)
-                            .frame(height: 36)
-                            .background(WalletTheme.card, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        ScanLineIcon(color: WalletTheme.text, size: 20)
-                            .frame(width: 32, height: 32)
+                // Fixed top bar (brand mark lives inside status bar in WalletRootView)
+                HStack(spacing: 10) {
+                    Button(action: onOpenDrawer) {
+                        RobotAvatarView(size: 36)
                     }
-                    .padding(.horizontal, 16)
+                    .buttonStyle(.plain)
+
+                    Button(action: onOpenSearch) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(WalletTheme.sub)
+                            Text("全局搜索")
+                                .font(.system(size: 15))
+                                .foregroundStyle(WalletTheme.sub)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(height: 38)
+                        .background(WalletTheme.card, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    ScanLineIcon(color: WalletTheme.text, size: 20)
+                        .frame(width: 32, height: 32)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 5)
                 .padding(.bottom, 8)
                 .background(WalletTheme.bg)
                 .zIndex(2)

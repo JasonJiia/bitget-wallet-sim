@@ -207,25 +207,25 @@ extension WalletTheme {
     }
 }
 
-/// Small brand mark rendered centered near the top of all 5 main tabs.
+/// Small brand mark rendered centered inside the iOS status-bar band across all 5 main tabs.
 struct WalletBrandHeaderMark: View {
     var onLongPress: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 4.5) {
             ZStack {
-                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                RoundedRectangle(cornerRadius: 3.0, style: .continuous)
                     .fill(WalletTheme.darkCard)
                 WalletChevronShape()
                     .fill(WalletTheme.chevronGradient)
-                    .frame(width: 8, height: 10)
+                    .frame(width: 6.8, height: 8.6)
             }
-            .frame(width: 15, height: 15)
-            HStack(spacing: 3) {
+            .frame(width: 13, height: 13)
+            HStack(spacing: 2.5) {
                 Text("Bitget")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10.8, weight: .semibold))
                 Text("Wallet")
-                    .font(.system(size: 12, weight: .regular))
+                    .font(.system(size: 10.8, weight: .regular))
             }
             .foregroundStyle(WalletTheme.text)
         }

@@ -4,7 +4,6 @@ import Combine
 struct WalletPayView: View {
     let onOpenDrawer: () -> Void
     let onOpenDeposit: () -> Void
-    let onOpenConsole: () -> Void
 
     @State private var showBTCBadge = false
     @State private var promoIndex = 0
@@ -12,53 +11,50 @@ struct WalletPayView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Fixed top bar
-            VStack(spacing: 6) {
-                WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 0)
-                HStack {
-                    Button(action: onOpenDrawer) {
-                        RobotAvatarView(size: 36)
-                    }
-                    .buttonStyle(.plain)
-
-                    Spacer()
-
-                    // Official circular-clipped region badge + chevron
-                    HStack(spacing: 5) {
-                        ZStack {
-                            Circle()
-                                .fill(Color(hex: 0xDE2910))
-                                .frame(width: 22, height: 22)
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 7.5))
-                                .foregroundStyle(Color(hex: 0xFFDE00))
-                                .offset(x: -4, y: -3)
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 3.5))
-                                .foregroundStyle(Color(hex: 0xFFDE00))
-                                .offset(x: 2.5, y: -5.5)
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 3.5))
-                                .foregroundStyle(Color(hex: 0xFFDE00))
-                                .offset(x: 4, y: -2)
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 3.5))
-                                .foregroundStyle(Color(hex: 0xFFDE00))
-                                .offset(x: 2.5, y: 1.5)
-                        }
-                        .clipShape(Circle())
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(WalletTheme.text)
-                    }
-                    .padding(.leading, 5)
-                    .padding(.trailing, 9)
-                    .frame(height: 32)
-                    .background(WalletTheme.card, in: Capsule())
+            // Fixed top bar (brand mark lives inside status bar in WalletRootView)
+            HStack {
+                Button(action: onOpenDrawer) {
+                    RobotAvatarView(size: 36)
                 }
-                .padding(.horizontal, 16)
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                // Official circular-clipped region badge + chevron
+                HStack(spacing: 5) {
+                    ZStack {
+                        Circle()
+                            .fill(Color(hex: 0xDE2910))
+                            .frame(width: 22, height: 22)
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 7.5))
+                            .foregroundStyle(Color(hex: 0xFFDE00))
+                            .offset(x: -4, y: -3)
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 3.5))
+                            .foregroundStyle(Color(hex: 0xFFDE00))
+                            .offset(x: 2.5, y: -5.5)
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 3.5))
+                            .foregroundStyle(Color(hex: 0xFFDE00))
+                            .offset(x: 4, y: -2)
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 3.5))
+                            .foregroundStyle(Color(hex: 0xFFDE00))
+                            .offset(x: 2.5, y: 1.5)
+                    }
+                    .clipShape(Circle())
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(WalletTheme.text)
+                }
+                .padding(.leading, 5)
+                .padding(.trailing, 9)
+                .frame(height: 32)
+                .background(WalletTheme.card, in: Capsule())
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 5)
             .padding(.bottom, 10)
             .background(WalletTheme.bg)
 

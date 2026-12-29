@@ -4,7 +4,6 @@ import UIKit
 struct WalletTradeView: View {
     @EnvironmentObject private var store: WalletStore
     let onOpenDrawer: () -> Void
-    let onOpenConsole: () -> Void
 
     @State private var mode = "闪兑"
     @State private var amountText = ""
@@ -54,49 +53,46 @@ struct WalletTradeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Fixed top bar
-            VStack(spacing: 6) {
-                WalletBrandHeaderMark(onLongPress: onOpenConsole)
-                    .padding(.top, 0)
-                HStack(spacing: 12) {
-                    Button(action: onOpenDrawer) {
-                        RobotAvatarView(size: 36)
-                    }
-                    .buttonStyle(.plain)
+            // Fixed top bar (brand mark lives inside status bar in WalletRootView)
+            HStack(spacing: 12) {
+                Button(action: onOpenDrawer) {
+                    RobotAvatarView(size: 36)
+                }
+                .buttonStyle(.plain)
 
-                    Spacer()
+                Spacer()
 
-                    HStack(spacing: 20) {
-                        ForEach(["闪兑", "限价"], id: \.self) { item in
-                            Button {
-                                withAnimation(.easeOut(duration: 0.2)) {
-                                    mode = item
-                                    if item == "限价" && limitPriceText.isEmpty {
-                                        limitPriceText = String(format: "%.2f", receivePrice)
-                                    }
+                HStack(spacing: 20) {
+                    ForEach(["闪兑", "限价"], id: \.self) { item in
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                mode = item
+                                if item == "限价" && limitPriceText.isEmpty {
+                                    limitPriceText = String(format: "%.2f", receivePrice)
                                 }
-                            } label: {
-                                Text(item)
-                                    .font(.system(size: 17, weight: mode == item ? .semibold : .regular))
-                                    .foregroundStyle(mode == item ? WalletTheme.text : WalletTheme.sub)
                             }
-                            .buttonStyle(.plain)
+                        } label: {
+                            Text(item)
+                                .font(.system(size: 17, weight: mode == item ? .semibold : .regular))
+                                .foregroundStyle(mode == item ? WalletTheme.text : WalletTheme.sub)
                         }
-                    }
-
-                    Spacer()
-
-                    HStack(spacing: 14) {
-                        Image(systemName: "slider.vertical.3")
-                            .font(.system(size: 17, weight: .regular))
-                            .foregroundStyle(WalletTheme.text)
-                        Image(systemName: "doc.text")
-                            .font(.system(size: 17, weight: .regular))
-                            .foregroundStyle(WalletTheme.text)
+                        .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 16)
+
+                Spacer()
+
+                HStack(spacing: 14) {
+                    Image(systemName: "slider.vertical.3")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(WalletTheme.text)
+                    Image(systemName: "doc.text")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(WalletTheme.text)
+                }
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 5)
             .padding(.bottom, 10)
             .background(WalletTheme.bg)
 

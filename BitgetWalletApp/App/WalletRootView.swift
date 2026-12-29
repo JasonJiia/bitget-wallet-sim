@@ -33,6 +33,12 @@ struct WalletRootView: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            let safeTop = geo.safeAreaInsets.top
+            let statusCenterY: CGFloat = {
+                if safeTop >= 54 { return 29.0 }      // Dynamic Island (59pt/62pt)
+                if safeTop >= 40 { return 25.0 }      // Notched iPhones (44/47/48pt -> official 24.9pt)
+                return max(safeTop * 0.5, 10.0)       // Classic status bar (20pt)
+            }()
             let drawerWidth = w * 0.80
             let rawProgress = (drawerOpen ? 1.0 : 0.0) + drawerDrag / max(drawerWidth, 1)
             let progress = max(0, min(1, rawProgress))
@@ -74,7 +80,6 @@ struct WalletRootView: View {
                                 onOpenDrawer: { openDrawer() },
                                 onOpenDeposit: { showDeposit = true },
                                 onOpenSearch: { showSearch = true },
-                                onOpenConsole: { showConsole = true },
                                 onOpenAmountEditor: { showAmountEditor = true },
                                 onCopyAddress: { copyAddress() },
                                 onSwitchTab: { tab in selection = tab },
@@ -84,19 +89,16 @@ struct WalletRootView: View {
                         case .market:
                             WalletMarketView(
                                 onOpenDrawer: { openDrawer() },
-                                onOpenSearch: { showSearch = true },
-                                onOpenConsole: { showConsole = true }
+                                onOpenSearch: { showSearch = true }
                             )
                         case .trade:
                             WalletTradeView(
-                                onOpenDrawer: { openDrawer() },
-                                onOpenConsole: { showConsole = true }
+                                onOpenDrawer: { openDrawer() }
                             )
                         case .pay:
                             WalletPayView(
                                 onOpenDrawer: { openDrawer() },
-                                onOpenDeposit: { showDeposit = true },
-                                onOpenConsole: { showConsole = true }
+                                onOpenDeposit: { showDeposit = true }
                             )
                         case .wallet:
                             WalletAssetsView(
@@ -104,7 +106,6 @@ struct WalletRootView: View {
                                 onOpenDeposit: { showDeposit = true },
                                 onOpenSearch: { showSearch = true },
                                 onCopyAddress: { copyAddress() },
-                                onOpenConsole: { showConsole = true },
                                 onOpenAmountEditor: { showAmountEditor = true }
                             )
                         }
@@ -124,6 +125,11 @@ struct WalletRootView: View {
                 }
                 .frame(width: w, height: geo.size.height)
                 .background(WalletTheme.bg)
+                .overlay(alignment: .top) {
+                    WalletBrandHeaderMark(onLongPress: { showConsole = true })
+                        .frame(height: 16)
+                        .offset(y: statusCenterY - safeTop - 8)
+                }
                 .overlay {
                     if progress > 0.01 {
                         Color.black.opacity(0.14 * Double(progress))
