@@ -243,16 +243,20 @@ struct HomeView: View {
             .frame(width: 52, height: 52)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("交易在Bitget, 资产在托管商")
+                Text("美股投资家 | $200,000 英伟达空投")
                     .font(.system(size: 15))
                     .foregroundStyle(Theme.sub)
-                Text("免开户资金托管正式上线")
-                    .font(.system(size: 18, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text("买美股得$10免费股票，邀请好友最高抽$500")
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.text)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing) {
-                Text("1/8")
+                Text("4/8")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.sub)
                 Spacer()
