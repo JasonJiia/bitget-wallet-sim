@@ -82,8 +82,8 @@ struct TradFiView: View {
                 ForEach(topTabs, id: \.self) { tab in
                     HStack(spacing: 2) {
                         Text(tab)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(Theme.text)
+                            .font(.system(size: 16, weight: tab == "股票" ? .bold : .regular))
+                            .foregroundStyle(tab == "股票" ? Theme.text : Theme.sub)
                         if tab == "股票" {
                             Circle()
                                 .fill(Theme.brand)

@@ -519,6 +519,7 @@ struct HomeTileView: View {
                         .foregroundStyle(Theme.sub)
                         .lineLimit(1)
                 }
+                .padding(.trailing, 44)
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(priceText)
