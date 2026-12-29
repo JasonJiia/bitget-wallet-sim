@@ -451,18 +451,20 @@ struct HomeView: View {
                 }
                 ForEach(feedNews.indices, id: \.self) { index in
                     let item = feedNews[index]
-                    FeedNewsCard(title: item.0, source: item.1, time: item.2, icon: item.3)
+                    FeedNewsCard(title: item.0, source: item.1, time: item.2, icon: item.3, imageName: item.4)
                 }
             }
         }
     }
 
-    private var feedNews: [(String, String, String, String)] {
+    private var feedNews: [(String, String, String, String, String)] {
         [
-            ("Bitget 美股热点狙击 | 2026.12.29 主线：芯片出口管制落地 | 中美博弈·稀土反制·设备股反弹·古巴打击", "Bitget 美股热点狙击", "12-29 10:58", "chart.line.uptrend.xyaxis"),
-            ("英伟达寒冬未过，冬去春来：中美博弈，稀土大象起舞", "Bitget 美股热点狙击", "12-29 10:40", "memorychip.fill"),
-            ("「全球市场」比特币2.7万关口胶着，巴克莱预计2027年降息预期或升温", "全球市场", "12-29 10:12", "bitcoinsign.circle.fill"),
-            ("[今日行情] 比特币再失守5万美元，美国芯片出口限制升级，美股科技股盘前承压", "Bitget 美股热点狙击", "12-29 09:35", "chart.bar.fill")
+            ("🔥 Bitget 美股热点狙击 | 2026.12.29 主线：芯片出口管制落地 | 中美博弈·稀土反制·设备股反弹·古巴打击", "Bitget", "1小时前", "chart.line.uptrend.xyaxis", "NewsThumb1"),
+            ("Bitget UEX 日报 | 美军空袭古巴，黄金跌破3,600美元，Mt. Gox关联钱包转出逾3万枚BTC", "Bitget", "1小时前", "bitcoinsign.circle.fill", "NewsThumb2"),
+            ("《全球市场》亚股上涨，市场寄望古巴紧张局势不会持续太久", "路透社", "2小时前", "airplane", "NewsThumb3"),
+            ("估值逼近重置成本，CoreWeave成并购资本口中的“肥肉”", "华尔街见闻", "2小时前", "chart.bar.fill", ""),
+            ("避险买盘撞上「最拥挤交易」，美元再度拉升，八周连涨后再获新推力", "行业观察", "2小时前", "airplane", "NewsThumb4"),
+            ("美股牛市还能走多远？资深投资者警告：真正“杀手”不是高利率，而是盈利失速", "智通财经", "2小时前", "chart.line.uptrend.xyaxis", "")
         ]
     }
 
@@ -754,6 +756,7 @@ struct FeedNewsCard: View {
     let source: String
     let time: String
     let icon: String
+    var imageName: String = ""
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -784,11 +787,18 @@ struct FeedNewsCard: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Theme.text.opacity(0.55))
+                if imageName.isEmpty {
+                    Image(systemName: icon)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Theme.text.opacity(0.55))
+                } else {
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                }
             }
-            .frame(width: 64, height: 46)
+            .frame(width: 80, height: 59)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
