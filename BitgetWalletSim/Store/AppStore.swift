@@ -28,7 +28,11 @@ final class AppStore: ObservableObject {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         fileURL = docs.appendingPathComponent("demo-data.json")
         if let raw = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode(DemoData.self, from: raw) {
+           var decoded = try? JSONDecoder().decode(DemoData.self, from: raw) {
+            // Migration: an earlier build wrongly defaulted the promo threshold to 6000; restore official 100.
+            if decoded.promoThresholdText == "6000" {
+                decoded.promoThresholdText = "100"
+            }
             data = decoded
         } else {
             data = DemoData.makeDefault()
