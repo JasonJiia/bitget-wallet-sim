@@ -256,10 +256,14 @@ struct SpotTradeView: View {
                 Text("价格\n(USDT)")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text("数量\n(\(store.data.spotToken))")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 2) {
                 ForEach(asks.indices, id: \.self) { index in

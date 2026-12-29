@@ -84,7 +84,7 @@ jobs:
           capture() {
             local name="$1"; shift
             xcrun simctl launch --terminate-running-process "$UDID" com.jiia.bitgetwalletsim "$@" >/dev/null
-            sleep 4
+            sleep 7
             xcrun simctl io "$UDID" screenshot "shots/${name}.png" >/dev/null
             echo "captured ${name}"
           }

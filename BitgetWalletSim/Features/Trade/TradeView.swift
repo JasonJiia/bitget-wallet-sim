@@ -35,7 +35,7 @@ struct TradeView: View {
         .background(Theme.bg)
         .onAppear {
             if priceText.isEmpty {
-                priceText = Fmt.price(store.data.contractPrice, maxDigits: 1)
+                priceText = String(format: "%.1f", store.data.contractPrice)
             }
         }
     }
@@ -83,7 +83,11 @@ struct TradeView: View {
             pairRow
             HStack(alignment: .top, spacing: 12) {
                 orderForm
-                orderBook
+                VStack(alignment: .trailing, spacing: 4) {
+                    fundingInfo
+                    orderBook
+                }
+                .frame(width: 132)
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -176,16 +180,6 @@ struct TradeView: View {
                     .frame(width: 74, height: 30)
                     .background(Theme.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 Spacer(minLength: 2)
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text("资金费率 / 倒计时")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Theme.sub)
-                    Text("\(store.data.fundingRateText) / \(store.data.fundingCountdownText)")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Theme.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                }
             }
 
             HStack(spacing: 0) {
@@ -359,6 +353,20 @@ struct TradeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var fundingInfo: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text("资金费率 / 倒计时")
+                .font(.system(size: 10))
+                .foregroundStyle(Theme.sub)
+            Text("\(store.data.fundingRateText) / \(store.data.fundingCountdownText)")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
     private func tradeButton(title: String, background: Color) -> some View {
         VStack(spacing: 0) {
             Text(title)
@@ -472,17 +480,17 @@ struct TradeView: View {
         .frame(width: 132)
     }
 
-    private let askDepths: [CGFloat] = [0.55, 0.95, 0.35, 0.5, 0.75]
-    private let bidDepths: [CGFloat] = [0.95, 0.3, 0.55, 0.4, 0.8]
+    private let askDepths: [CGFloat] = [0.55, 0.95, 0.35, 0.5, 0.75, 0.4]
+    private let bidDepths: [CGFloat] = [0.95, 0.3, 0.55, 0.4, 0.8, 0.35]
 
     private func bookRows(ask: Bool) -> [(String, String)] {
         let base = store.data.contractPrice
         let amounts = ask
-            ? ["0.0041", "0.2409", "0.0002", "0.0093", "0.0091"]
-            : ["2.9204", "0.0002", "0.1035", "0.0011", "0.0525"]
+            ? ["0.0041", "0.2409", "0.0002", "0.0093", "0.0091", "0.0043"]
+            : ["2.9204", "0.0002", "0.1035", "0.0011", "0.0525", "0.0004"]
         var out: [(String, String)] = []
         for (index, amount) in amounts.enumerated() {
-            let offset = ask ? Double(5 - index) * 0.1 : -Double(index + 1) * 0.1
+            let offset = ask ? Double(6 - index) * 0.1 : -Double(index + 1) * 0.1
             out.append((String(format: "%.1f", base + offset), amount))
         }
         return out

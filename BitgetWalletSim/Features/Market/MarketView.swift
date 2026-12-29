@@ -171,9 +171,9 @@ struct MarketView: View {
                 }
             }
             Text(store.data.marketBriefTitle)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.text)
-                .lineSpacing(5)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)

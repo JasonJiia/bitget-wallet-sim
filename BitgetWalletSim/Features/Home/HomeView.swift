@@ -507,7 +507,7 @@ struct HomeTileView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
+        ZStack(alignment: .topTrailing) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(title)
@@ -524,21 +524,22 @@ struct HomeTileView: View {
                     Text(priceText)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Theme.text)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
                         .lineLimit(1)
                     Text(Fmt.percent(asset.change))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
+                        .lineLimit(1)
                 }
             }
-            Spacer(minLength: 0)
             Sparkline(
                 values: sparkSeries(seed: asset.symbol, up: asset.change >= 0),
                 color: asset.change >= 0 ? Theme.up : Theme.down,
                 lineWidth: 1.4
             )
             .frame(width: 42, height: 20)
-            .padding(.top, 4)
+            .padding(.top, 5)
+            .padding(.trailing, 2)
         }
         .padding(.horizontal, 12)
         .frame(height: 72)
