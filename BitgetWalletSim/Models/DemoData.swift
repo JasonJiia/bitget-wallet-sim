@@ -39,6 +39,27 @@ struct DemoAsset: Identifiable, Codable, Equatable {
         self.note = note
         self.unit = unit
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, symbol, name, kind, kindLabel, amount, price, change, favorite, tags, note, unit
+    }
+
+    /// Tolerant decoding: missing or newly-added fields fall back to defaults instead of resetting the user's data.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        symbol = try c.decodeIfPresent(String.self, forKey: .symbol) ?? "NEW"
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "crypto"
+        kindLabel = try c.decodeIfPresent(String.self, forKey: .kindLabel) ?? "加密货币"
+        amount = try c.decodeIfPresent(Double.self, forKey: .amount) ?? 0
+        price = try c.decodeIfPresent(Double.self, forKey: .price) ?? 0
+        change = try c.decodeIfPresent(Double.self, forKey: .change) ?? 0
+        favorite = try c.decodeIfPresent(Bool.self, forKey: .favorite) ?? false
+        tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? "USDT"
+    }
 }
 
 struct DemoTransaction: Identifiable, Codable, Equatable {
@@ -53,6 +74,19 @@ struct DemoTransaction: Identifiable, Codable, Equatable {
         self.detail = detail
         self.amountUSDT = amountUSDT
         self.dateText = dateText
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, detail, amountUSDT, dateText
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        detail = try c.decodeIfPresent(String.self, forKey: .detail) ?? ""
+        amountUSDT = try c.decodeIfPresent(Double.self, forKey: .amountUSDT) ?? 0
+        dateText = try c.decodeIfPresent(String.self, forKey: .dateText) ?? ""
     }
 }
 
@@ -93,6 +127,7 @@ struct DemoData: Codable, Equatable {
     var promoMiddleText: String
     var promoRewardText: String
     var promoTrailText: String
+    var showPromoBanner: Bool
     var promoCountdownText: String
     var searchHint: String
     var marketBriefDate: String
@@ -115,6 +150,55 @@ struct DemoData: Codable, Equatable {
 
     func asset(_ symbol: String) -> DemoAsset? {
         assets.first(where: { $0.symbol == symbol })
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case totalValuationUSDT, cnyRate, tradingAccountUSDT, earnAccountUSDT, todayPnLUSDT
+        case contractSymbol, contractPrice, contractChange, contractLeverage, fundingRateText, fundingCountdownText
+        case spotName, spotSymbol, spotToken, spotPrice, spotChange
+        case chainSymbol, chainMarketCapText, chainExtraText, chainPrice, chainChange
+        case promoLeadText, promoThresholdText, promoMiddleText, promoRewardText, promoTrailText, showPromoBanner, promoCountdownText
+        case searchHint, marketBriefDate, marketBriefTitle
+        case assets, transactions
+    }
+
+    /// Tolerant decoding so older saved demo-data.json files survive schema additions.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = DemoData.makeDefault()
+        totalValuationUSDT = try c.decodeIfPresent(Double.self, forKey: .totalValuationUSDT) ?? d.totalValuationUSDT
+        cnyRate = try c.decodeIfPresent(Double.self, forKey: .cnyRate) ?? d.cnyRate
+        tradingAccountUSDT = try c.decodeIfPresent(Double.self, forKey: .tradingAccountUSDT) ?? d.tradingAccountUSDT
+        earnAccountUSDT = try c.decodeIfPresent(Double.self, forKey: .earnAccountUSDT) ?? d.earnAccountUSDT
+        todayPnLUSDT = try c.decodeIfPresent(Double.self, forKey: .todayPnLUSDT) ?? d.todayPnLUSDT
+        contractSymbol = try c.decodeIfPresent(String.self, forKey: .contractSymbol) ?? d.contractSymbol
+        contractPrice = try c.decodeIfPresent(Double.self, forKey: .contractPrice) ?? d.contractPrice
+        contractChange = try c.decodeIfPresent(Double.self, forKey: .contractChange) ?? d.contractChange
+        contractLeverage = try c.decodeIfPresent(Int.self, forKey: .contractLeverage) ?? d.contractLeverage
+        fundingRateText = try c.decodeIfPresent(String.self, forKey: .fundingRateText) ?? d.fundingRateText
+        fundingCountdownText = try c.decodeIfPresent(String.self, forKey: .fundingCountdownText) ?? d.fundingCountdownText
+        spotName = try c.decodeIfPresent(String.self, forKey: .spotName) ?? d.spotName
+        spotSymbol = try c.decodeIfPresent(String.self, forKey: .spotSymbol) ?? d.spotSymbol
+        spotToken = try c.decodeIfPresent(String.self, forKey: .spotToken) ?? d.spotToken
+        spotPrice = try c.decodeIfPresent(Double.self, forKey: .spotPrice) ?? d.spotPrice
+        spotChange = try c.decodeIfPresent(Double.self, forKey: .spotChange) ?? d.spotChange
+        chainSymbol = try c.decodeIfPresent(String.self, forKey: .chainSymbol) ?? d.chainSymbol
+        chainMarketCapText = try c.decodeIfPresent(String.self, forKey: .chainMarketCapText) ?? d.chainMarketCapText
+        chainExtraText = try c.decodeIfPresent(String.self, forKey: .chainExtraText) ?? d.chainExtraText
+        chainPrice = try c.decodeIfPresent(Double.self, forKey: .chainPrice) ?? d.chainPrice
+        chainChange = try c.decodeIfPresent(Double.self, forKey: .chainChange) ?? d.chainChange
+        promoLeadText = try c.decodeIfPresent(String.self, forKey: .promoLeadText) ?? d.promoLeadText
+        promoThresholdText = try c.decodeIfPresent(String.self, forKey: .promoThresholdText) ?? d.promoThresholdText
+        promoMiddleText = try c.decodeIfPresent(String.self, forKey: .promoMiddleText) ?? d.promoMiddleText
+        promoRewardText = try c.decodeIfPresent(String.self, forKey: .promoRewardText) ?? d.promoRewardText
+        promoTrailText = try c.decodeIfPresent(String.self, forKey: .promoTrailText) ?? d.promoTrailText
+        showPromoBanner = try c.decodeIfPresent(Bool.self, forKey: .showPromoBanner) ?? d.showPromoBanner
+        promoCountdownText = try c.decodeIfPresent(String.self, forKey: .promoCountdownText) ?? d.promoCountdownText
+        searchHint = try c.decodeIfPresent(String.self, forKey: .searchHint) ?? d.searchHint
+        marketBriefDate = try c.decodeIfPresent(String.self, forKey: .marketBriefDate) ?? d.marketBriefDate
+        marketBriefTitle = try c.decodeIfPresent(String.self, forKey: .marketBriefTitle) ?? d.marketBriefTitle
+        assets = try c.decodeIfPresent([DemoAsset].self, forKey: .assets) ?? d.assets
+        transactions = try c.decodeIfPresent([DemoTransaction].self, forKey: .transactions) ?? d.transactions
     }
 
     static func makeDefault() -> DemoData {
@@ -141,10 +225,11 @@ struct DemoData: Codable, Equatable {
             chainPrice: 1.026,
             chainChange: 3.89,
             promoLeadText: "首笔交易 ≥ ",
-            promoThresholdText: "6000",
+            promoThresholdText: "100",
             promoMiddleText: " USDT 可得",
             promoRewardText: "400",
             promoTrailText: "福利金",
+            showPromoBanner: true,
             promoCountdownText: "6D : 22 : 53 : 25",
             searchHint: "XAUT",
             marketBriefDate: "2026-12-29",

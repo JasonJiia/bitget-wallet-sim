@@ -27,7 +27,9 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 topBar
                 valuationBlock
-                promoBox
+                if store.data.showPromoBanner {
+                    promoBox
+                }
                 quickEntriesRow
                 tileGrid
                 adBanner

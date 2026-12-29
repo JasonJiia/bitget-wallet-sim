@@ -4,6 +4,7 @@ struct AssetsView: View {
     @EnvironmentObject private var store: AppStore
     let onOpenConsole: () -> Void
     @State private var filter = "全部"
+    @State private var fundsAction: FundsAction?
 
     private let filters = ["全部", "加密货币", "股票"]
 
@@ -20,6 +21,10 @@ struct AssetsView: View {
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
+        .sheet(item: $fundsAction) { action in
+            FundsSheet(action: action)
+                .environmentObject(store)
+        }
     }
 
     private var header: some View {
@@ -109,15 +114,20 @@ struct AssetsView: View {
     private var actionButtons: some View {
         HStack(spacing: 8) {
             ForEach(["充值", "提现", "划转"], id: \.self) { title in
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(title == "充值" ? Color.white : Theme.text)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 36)
-                    .background(
-                        title == "充值" ? Theme.blackButton : Theme.tile,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    )
+                Button {
+                    fundsAction = FundsAction(rawValue: title)
+                } label: {
+                    Text(title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(title == "充值" ? Color.white : Theme.text)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background(
+                            title == "充值" ? Theme.blackButton : Theme.tile,
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 16)
