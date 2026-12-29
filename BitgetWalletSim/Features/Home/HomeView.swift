@@ -4,6 +4,7 @@ struct HomeView: View {
     enum HomeSheet: String, Identifiable {
         case addWatchlist
         case deposit
+        case search
         var id: String { rawValue }
     }
 
@@ -69,6 +70,9 @@ struct HomeView: View {
             case .deposit:
                 FundsSheet(action: .deposit)
                     .environmentObject(store)
+            case .search:
+                SearchView()
+                    .environmentObject(store)
             }
         }
         .fullScreenCover(isPresented: $showProfile) {
@@ -87,18 +91,23 @@ struct HomeView: View {
                 BitgetLogoMark(size: 26)
             }
             .buttonStyle(.plain)
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.sub)
-                Text(store.data.searchHint)
-                    .font(.system(size: 16))
-                    .foregroundStyle(Theme.muted)
-                Spacer(minLength: 0)
+            Button {
+                homeSheet = .search
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.sub)
+                    Text(store.data.searchHint)
+                        .font(.system(size: 16))
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .buttonStyle(.plain)
 
             HStack(spacing: 5) {
                 Image(systemName: "building.columns.fill")

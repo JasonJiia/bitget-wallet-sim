@@ -13,6 +13,7 @@ struct MarketView: View {
     @State private var fxTab = "全部"
     @State private var commodityTab = "全部"
     @State private var detailAsset: DemoAsset?
+    @State private var showSearch = false
 
     private let topTabs = ["发现", "自选", "加密货币", "股票", "大宗商品", "指数", "外汇", "链上交易"]
     private let filterPills = ["加密货币", "股票", "商品", "链上", "工具", "财经日历"]
@@ -34,6 +35,10 @@ struct MarketView: View {
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
+        .sheet(isPresented: $showSearch) {
+            SearchView()
+                .environmentObject(store)
+        }
         .fullScreenCover(item: $detailAsset) { asset in
             CoinDetailView(
                 asset: asset,
@@ -60,18 +65,23 @@ struct MarketView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.sub)
-                Text(store.data.searchHint)
-                    .font(.system(size: 16))
-                    .foregroundStyle(Theme.muted)
-                Spacer(minLength: 0)
+            Button {
+                showSearch = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.sub)
+                    Text(store.data.searchHint)
+                        .font(.system(size: 16))
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .buttonStyle(.plain)
 
             HStack(spacing: 4) {
                 ForEach(0..<3, id: \.self) { _ in
