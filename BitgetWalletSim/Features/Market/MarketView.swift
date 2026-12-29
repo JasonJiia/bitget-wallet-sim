@@ -48,7 +48,7 @@ struct MarketView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
-            .frame(height: 34)
+            .frame(height: 32)
             .background(Theme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             HStack(spacing: 4) {
@@ -90,7 +90,7 @@ struct MarketView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.top, 12)
+        .padding(.top, 10)
         .padding(.bottom, 8)
     }
 
@@ -124,9 +124,9 @@ struct MarketView: View {
                 briefCard
             }
             filterGrid
-                .padding(.top, subFilter == nil ? 14 : 0)
+                .padding(.top, subFilter == nil ? 24 : 0)
             if subFilter == nil || subFilter == "加密货币" {
-                cryptoSection.padding(.top, 22)
+                cryptoSection.padding(.top, 13)
             }
             if subFilter == nil || subFilter == "股票" {
                 stocksSection.padding(.top, 22)
@@ -148,11 +148,11 @@ struct MarketView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 4)
+        .padding(.top, 17)
     }
 
     private var briefCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("市场简报")
                     .font(.system(size: 18, weight: .semibold))
@@ -171,12 +171,12 @@ struct MarketView: View {
                 }
             }
             Text(store.data.marketBriefTitle)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }

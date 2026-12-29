@@ -270,10 +270,10 @@ struct TagChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .medium))
+            .font(.system(size: 11, weight: .medium))
             .foregroundStyle(color)
-            .padding(.horizontal, 5)
-            .frame(height: 18)
+            .padding(.horizontal, 6)
+            .frame(height: 20)
             .overlay(
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .stroke(color.opacity(0.8), lineWidth: 0.8)

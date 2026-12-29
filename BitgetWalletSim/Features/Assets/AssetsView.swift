@@ -47,12 +47,12 @@ struct AssetsView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 10)
+        .padding(.top, 20)
     }
 
     private var valueBlock: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(Fmt.grouped(store.data.totalValuationBTC, digits: 5))
                         .font(.system(size: 36, weight: .bold))
@@ -83,7 +83,7 @@ struct AssetsView: View {
                 )
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 6)
     }
 
     private var hintRow: some View {
@@ -114,11 +114,11 @@ struct AssetsView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 14)
+        .padding(.top, 24)
     }
 
     private var accountsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 13) {
             HStack {
                 Text("账户")
                     .font(.system(size: 19, weight: .bold))
@@ -138,7 +138,7 @@ struct AssetsView: View {
                 .padding(.horizontal, 16)
             }
         }
-        .padding(.top, 20)
+        .padding(.top, 24)
     }
 
     private var tradingAccountCard: some View {
@@ -303,7 +303,7 @@ struct AssetsView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
         }
-        .padding(.top, 22)
+        .padding(.top, 25)
     }
 
     private var filteredHoldings: [DemoAsset] {

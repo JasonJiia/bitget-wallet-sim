@@ -57,11 +57,11 @@ struct MarketCryptoRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(asset.symbol)USDT")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Spacer(minLength: 6)
                     Text(priceString)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.text)
                 }
                 HStack(spacing: 6) {
@@ -70,7 +70,7 @@ struct MarketCryptoRow: View {
                     }
                     Spacer(minLength: 2)
                     Text(Fmt.percent(asset.change))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
                 }
                 HStack(spacing: 5) {
@@ -78,7 +78,7 @@ struct MarketCryptoRow: View {
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.sub)
                     Text(asset.note)
-                        .font(.system(size: 12))
+                        .font(.system(size: 13))
                         .foregroundStyle(Theme.sub)
                         .lineLimit(1)
                     Spacer(minLength: 2)
@@ -107,14 +107,14 @@ struct MarketStockRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(asset.name)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Text(asset.symbol)
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.sub)
                     Spacer(minLength: 6)
                     Text(Fmt.grouped(asset.price, digits: 2))
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.text)
                 }
                 HStack(spacing: 6) {
@@ -123,7 +123,7 @@ struct MarketStockRow: View {
                     }
                     Spacer(minLength: 2)
                     Text(Fmt.percent(asset.change))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(asset.change >= 0 ? Theme.up : Theme.down)
                 }
                 HStack(spacing: 5) {
@@ -131,7 +131,7 @@ struct MarketStockRow: View {
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.sub)
                     Text(asset.note)
-                        .font(.system(size: 12))
+                        .font(.system(size: 13))
                         .foregroundStyle(Theme.sub)
                         .lineLimit(1)
                     Spacer(minLength: 2)
