@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var showAddWatchlist = false
     @State private var showProfile = false
     @State private var feedCategory = "全部"
+    @State private var showDeposit = false
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -23,31 +24,44 @@ struct HomeView: View {
     ]
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                topBar
-                valuationBlock
-                if store.data.showPromoBanner {
-                    promoBox
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    topBar
+                    valuationBlock
+                    if store.data.showPromoBanner {
+                        promoBox
+                    }
+                    quickEntriesRow
+                    tileGrid
+                    adBanner
+                    categoryTabs
+                    categoryContent
                 }
-                quickEntriesRow
-                tileGrid
-                adBanner
-                categoryTabs
-                categoryContent
+                .padding(.top, 6)
+                .padding(.bottom, 100)
             }
-            .padding(.top, 6)
-            .padding(.bottom, 100)
-        }
-        .background(Theme.bg)
-        .onAppear {
-            if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
-               feedTabs.contains(feed) {
-                selectedFeed = feed
+            .background(Theme.bg)
+            .onAppear {
+                if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
+                   feedTabs.contains(feed) {
+                    selectedFeed = feed
+                }
+                if UserDefaults.standard.bool(forKey: "homeScrollToFeed") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        withAnimation {
+                            proxy.scrollTo("feedSection", anchor: .top)
+                        }
+                    }
+                }
             }
         }
         .sheet(isPresented: $showAddWatchlist) {
             AddWatchlistSheet()
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showDeposit) {
+            FundsSheet(action: .deposit)
                 .environmentObject(store)
         }
         .fullScreenCover(isPresented: $showProfile) {
@@ -142,6 +156,7 @@ struct HomeView: View {
             }
             Spacer(minLength: 6)
             Button {
+                showDeposit = true
             } label: {
                 Text("充值/C2C")
                     .font(.system(size: 13, weight: .semibold))
@@ -405,6 +420,7 @@ struct HomeView: View {
 
             feedTabBar
                 .padding(.top, 22)
+                .id("feedSection")
 
             feedContent
                 .padding(.top, 12)
