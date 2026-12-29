@@ -93,21 +93,18 @@ final class AppStore: ObservableObject {
         if updated != data {
             data = updated
         }
-        // Extend real intraday series with the latest price so sparklines move with live data.
+        // Keep the real intraday series shape and follow live price with its latest point.
         if !quotes.isEmpty {
             var series = sparklines
+            var changed = false
             for (key, quote) in quotes where key != "CONTRACT" && key != "SPOT" {
                 if var values = series[key], !values.isEmpty {
-                    values.append(CGFloat(quote.price))
-                    if values.count > 80 {
-                        values.removeFirst(values.count - 80)
-                    }
+                    values[values.count - 1] = CGFloat(quote.price)
                     series[key] = values
+                    changed = true
                 }
             }
-            if series.count != sparklines.count {
-                sparklines = series
-            } else if series != sparklines {
+            if changed {
                 sparklines = series
             }
         }
