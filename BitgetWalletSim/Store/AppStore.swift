@@ -12,6 +12,7 @@ final class AppStore: ObservableObject {
 
     @Published var liveSource: String = "历史快照"
     @Published var liveUpdated: Date?
+    @Published var liveUpdatesEnabled: Bool = true
 
     private var timer: Timer?
     private var marketService: MarketDataService?
@@ -61,6 +62,7 @@ final class AppStore: ObservableObject {
 
     /// Applies live or simulated quotes (keyed by asset symbol plus "CONTRACT" / "SPOT").
     private func applyQuotes(_ quotes: [String: QuoteValue], source: String) {
+        guard liveUpdatesEnabled else { return }
         var updated = data
         for (key, quote) in quotes {
             if key == "CONTRACT" {

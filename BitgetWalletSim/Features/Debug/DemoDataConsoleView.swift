@@ -22,7 +22,8 @@ struct DemoDataConsoleView: View {
                 if let updated = store.liveUpdated {
                     LabeledContent("最近联网更新", value: updated.formatted(date: .omitted, time: .standard))
                 }
-                Text("优先联网获取实时行情（Bitget / 新浪财经 / Yahoo Finance / DexScreener，无需 API Key）；断网时使用内置真实历史快照并围绕真实价格做有界模拟波动。")
+                Toggle("联网/模拟行情自动刷新", isOn: $store.liveUpdatesEnabled)
+                Text("优先联网获取实时行情（Bitget / 新浪财经 / Yahoo Finance / DexScreener，无需 API Key）；断网时使用内置真实历史快照并围绕真实价格做有界模拟波动。关闭自动刷新后会保留你在上方手动修改的数值。")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.sub)
             }
