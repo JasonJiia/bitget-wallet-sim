@@ -40,6 +40,12 @@ struct HomeView: View {
             .padding(.bottom, 100)
         }
         .background(Theme.bg)
+        .onAppear {
+            if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
+               feedTabs.contains(feed) {
+                selectedFeed = feed
+            }
+        }
         .sheet(isPresented: $showAddWatchlist) {
             AddWatchlistSheet()
                 .environmentObject(store)

@@ -102,6 +102,7 @@ jobs:
           capture daily_picks -initialTab trade -initialSheet dailyPicks
           capture coin_detail -initialTab market -initialAsset BTC
           capture profile -initialTab home -initialSheet profile
+          capture home_news -initialTab home -homeFeed 要闻
           ls -la shots
 
       - name: Upload screenshots
