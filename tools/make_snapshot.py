@@ -155,7 +155,7 @@ yahoo_map = {"DAX": "^GDAXI", "FTSE": "^FTSE", "N225": "^N225"}
 for key, ys in yahoo_map.items():
     try:
         enc = urllib.parse.quote(ys, safe="")
-        raw = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}?interval=1m&range=1d")
+        raw = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}?interval=5m&range=1d")
         d = json.loads(raw)
         meta = d["chart"]["result"][0]["meta"]
         price = fnum(meta.get("regularMarketPrice"))
@@ -197,7 +197,7 @@ print("Sparkline history ...", flush=True)
 spark = {}
 
 
-def downsample(vals, n=60):
+def downsample(vals, n=120):
     if len(vals) <= n:
         return vals
     step = len(vals) / float(n)
@@ -206,7 +206,7 @@ def downsample(vals, n=60):
 
 for sym in ["BTC", "ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]:
     try:
-        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=1min&limit=60"))
+        d = json.loads(get(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=1min&limit=240"))
         closes = [fnum(r[4]) for r in (d.get("data") or []) if fnum(r[4]) is not None]
         if closes:
             spark[sym] = downsample(closes)
@@ -234,11 +234,11 @@ for key, ysym in yahoo_spark.items():
     for host in ["query2.finance.yahoo.com", "query1.finance.yahoo.com"]:
         try:
             enc = urllib.parse.quote(ysym, safe="")
-            req = urllib.request.Request(f"https://{host}/v8/finance/chart/{enc}?interval=1m&range=1d", headers=hdr)
+            req = urllib.request.Request(f"https://{host}/v8/finance/chart/{enc}?interval=5m&range=1d", headers=hdr)
             d = json.loads(urllib.request.urlopen(req, timeout=12).read())
             closes = [c for c in d["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c is not None]
             if len(closes) >= 8:
-                spark[key] = downsample(closes, 60)
+                spark[key] = downsample(closes, 120)
                 got = True
                 break
         except Exception:

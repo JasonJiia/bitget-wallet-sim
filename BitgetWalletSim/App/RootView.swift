@@ -167,15 +167,15 @@ struct RootView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .trailing) {
                 Button {
                     showMascotMenu = true
                 } label: {
-                    MascotBadge(size: 26)
+                    MascotBadge(size: 40)
                 }
                 .buttonStyle(.plain)
-                .padding(.trailing, 5)
-                .padding(.bottom, 98)
+                .padding(.trailing, 4)
+                .offset(y: 86)
                 .opacity(profileMounted ? 0 : 1)
             }
         }

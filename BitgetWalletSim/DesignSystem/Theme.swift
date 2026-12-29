@@ -122,34 +122,31 @@ struct BitgetLogoMark: View {
     }
 }
 
-/// Floating assistant glyph that sits near the right edge of every screen.
+/// Floating assistant glyph that sits fixed near the right edge of the screen (official style:
+/// cyan double-chevron with two dots, no filled circle behind it).
 struct MascotBadge: View {
-    var size: CGFloat = 26
+    var size: CGFloat = 40
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [Color(hex: 0x7FF4FF), Color(hex: 0x12C8E8)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-            HStack(spacing: size * 0.10) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: size * 0.34, weight: .black))
-                HStack(spacing: size * 0.10) {
-                    Circle().frame(width: size * 0.14, height: size * 0.14)
-                    Circle().frame(width: size * 0.14, height: size * 0.14)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: size * 0.34, weight: .black))
+        HStack(spacing: size * 0.05) {
+            Image(systemName: "chevron.left")
+                .font(.system(size: size * 0.46, weight: .black))
+            HStack(spacing: size * 0.06) {
+                Circle().frame(width: size * 0.095, height: size * 0.095)
+                Circle().frame(width: size * 0.095, height: size * 0.095)
             }
-            .foregroundStyle(.white)
+            Image(systemName: "chevron.right")
+                .font(.system(size: size * 0.46, weight: .black))
         }
-        .frame(width: size, height: size)
-        .shadow(color: Color(hex: 0x00C8E8).opacity(0.35), radius: 5, y: 2)
+        .foregroundStyle(
+            LinearGradient(
+                colors: [Color(hex: 0x7DF5FF), Color(hex: 0x16C7EA)],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
+        .frame(width: size, height: size * 0.56)
+        .shadow(color: Color(hex: 0x16C7EA).opacity(0.35), radius: 4, y: 1)
     }
 }
 

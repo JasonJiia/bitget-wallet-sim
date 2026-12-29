@@ -97,6 +97,7 @@ final class MarketDataService {
         pollTimer = poll
         simTimer = sim
         refresh()
+        refreshTileSparklines()
     }
 
     func stop() {
@@ -158,9 +159,65 @@ final class MarketDataService {
         if refreshTick % 8 == 0 {
             refreshSparklines()
         }
+        if refreshTick % 4 == 0 {
+            refreshTileSparklines()
+        }
     }
 
     // MARK: - Real intraday sparkline refresh (every ~64s, small rotating batches)
+
+    /// Keeps the four home-tile sparklines (BTC / NVDA / ANT / XAU) aligned with the live market:
+    /// refreshed every ~32s and once right after launch, using real 4h 1m candles / 1d 5m closes.
+    private func refreshTileSparklines() {
+        var result: [String: [Double]] = [:]
+        let lock = NSLock()
+        let group = DispatchGroup()
+
+        group.enter()
+        getJSON("https://api.bitget.com/api/v2/spot/market/candles?symbol=BTCUSDT&granularity=1min&limit=240") { [weak self] json in
+            defer { group.leave() }
+            guard let self, let obj = json as? [String: Any], let rows = obj["data"] as? [[Any]] else { return }
+            let closes: [Double] = rows.compactMap { row in row.count > 4 ? self.toDouble(row[4]) : nil }
+            if closes.count > 2 {
+                lock.lock()
+                result["BTC"] = Self.downsample(closes, to: 120)
+                lock.unlock()
+            }
+        }
+
+        let yahooTiles: [(String, String)] = [("NVDA", "NVDA"), ("ANT", "ANT"), ("XAU", "GC=F")]
+        for (key, symbol) in yahooTiles {
+            let encoded = symbol.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? symbol
+            group.enter()
+            getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=5m&range=1d") { [weak self] json in
+                defer { group.leave() }
+                guard let self,
+                      let obj = json as? [String: Any],
+                      let chart = obj["chart"] as? [String: Any],
+                      let results = chart["result"] as? [[String: Any]],
+                      let indicators = results.first?["indicators"] as? [String: Any],
+                      let quotes = indicators["quote"] as? [[String: Any]],
+                      let rawCloses = quotes.first?["close"] as? [Any] else { return }
+                let closes: [Double] = rawCloses.compactMap { self.toDouble($0) }
+                if closes.count > 2 {
+                    lock.lock()
+                    result[key] = Self.downsample(closes, to: 120)
+                    lock.unlock()
+                }
+            }
+        }
+
+        group.notify(queue: .main) { [weak self] in
+            guard let self, !result.isEmpty else { return }
+            self.onSparklines?(result)
+        }
+    }
+
+    private static func downsample(_ values: [Double], to n: Int) -> [Double] {
+        guard values.count > n, n > 1 else { return values }
+        let step = Double(values.count - 1) / Double(n - 1)
+        return (0..<n).map { values[min(Int(Double($0) * step), values.count - 1)] }
+    }
 
     private func refreshSparklines() {
         let cryptoSparkKeys = ["BTC", "ETH", "XRP", "SOL", "DOGE", "NEAR", "USDGO", "HOME", "ICP", "ZEC"]
@@ -172,7 +229,7 @@ final class MarketDataService {
         for offset in 0..<3 {
             let key = cryptoSparkKeys[(baseCursor + offset) % cryptoSparkKeys.count]
             group.enter()
-            getJSON("https://api.bitget.com/api/v2/spot/market/candles?symbol=\(key)USDT&granularity=1min&limit=60") { [weak self] json in
+            getJSON("https://api.bitget.com/api/v2/spot/market/candles?symbol=\(key)USDT&granularity=1min&limit=240") { [weak self] json in
                 defer { group.leave() }
                 guard let self, let obj = json as? [String: Any], let rows = obj["data"] as? [[Any]] else { return }
                 let closes: [Double] = rows.compactMap { row in
@@ -180,7 +237,7 @@ final class MarketDataService {
                 }
                 if closes.count > 2 {
                     lock.lock()
-                    result[key] = closes
+                    result[key] = Self.downsample(closes, to: 120)
                     lock.unlock()
                 }
             }
@@ -210,7 +267,7 @@ final class MarketDataService {
             if let ysym {
                 let encoded = ysym.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ysym
                 group.enter()
-                getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { [weak self] json in
+                getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=5m&range=1d") { [weak self] json in
                     defer { group.leave() }
                     guard let self,
                           let obj = json as? [String: Any],
@@ -222,7 +279,7 @@ final class MarketDataService {
                     let closes: [Double] = rawCloses.compactMap { self.toDouble($0) }
                     if closes.count > 2 {
                         lock.lock()
-                        result[key] = closes
+                        result[key] = Self.downsample(closes, to: 120)
                         lock.unlock()
                     }
                 }
@@ -547,7 +604,7 @@ final class MarketDataService {
             return QuoteValue(price: price, change: 0)
         }
 
-        getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { [weak self] json in
+        getJSON("https://query1.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=5m&range=1d") { [weak self] json in
             guard let self else {
                 completion()
                 return
@@ -557,7 +614,7 @@ final class MarketDataService {
                 completion()
                 return
             }
-            self.getJSON("https://query2.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=1m&range=1d") { json2 in
+            self.getJSON("https://query2.finance.yahoo.com/v8/finance/chart/\(encoded)?interval=5m&range=1d") { json2 in
                 if let quote = parse(json2) {
                     self.ingest([key: quote], source: "实时行情 (Yahoo Finance)")
                 }

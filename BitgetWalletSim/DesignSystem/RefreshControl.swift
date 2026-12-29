@@ -48,7 +48,7 @@ struct BitgetRefreshIndicator: View {
             Image(systemName: "chevron.left.2")
             Image(systemName: "chevron.right.2")
         }
-        .font(.system(size: 17, weight: .black))
+        .font(.system(size: 19, weight: .black))
         .foregroundStyle(Theme.text)
         .rotationEffect(.degrees(rotation))
         .scaleEffect(0.72 + 0.28 * min(max(progress, 0), 1))
