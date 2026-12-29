@@ -72,8 +72,8 @@ struct ProfileView: View {
     private var topBar: some View {
         HStack(spacing: 16) {
             Button(action: onBack) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
+                Image(systemName: "arrow.left")
+                    .font(.system(size: 19, weight: .medium))
                     .foregroundStyle(Theme.text)
                     .frame(width: 28, height: 32)
             }

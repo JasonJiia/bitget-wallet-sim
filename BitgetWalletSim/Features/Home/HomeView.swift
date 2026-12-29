@@ -13,9 +13,9 @@ struct HomeView: View {
     @State private var selectedCategory = "自选"
     @State private var selectedFeed = "活动"
     @State private var homeSheet: HomeSheet?
-    @State private var showProfile = false
     @State private var feedCategory = "全部"
     @StateObject private var refreshState = PullToRefreshState()
+    var onOpenProfile: () -> Void = {}
 
     private let categories = ["自选", "现货", "合约", "股票", "大宗商品", "指数", "外汇"]
     private let feedTabs = ["社区", "直播", "公告", "要闻", "活动", "快讯", "学院"]
@@ -32,100 +32,64 @@ struct HomeView: View {
     ]
 
     var body: some View {
-        ZStack {
-            ScrollViewReader { proxy in
-                ScrollView(showsIndicators: false) {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ScrollOffsetMarker(space: "homeScroll")
+                    topBar
                     VStack(alignment: .leading, spacing: 0) {
-                        ScrollOffsetMarker(space: "homeScroll")
-                        topBar
-                        VStack(alignment: .leading, spacing: 0) {
-                            valuationBlock
-                            if store.data.showPromoBanner {
-                                promoBox
-                            }
-                            quickEntriesRow
-                            tileGrid
-                            adBanner
-                            categoryTabs
-                            categoryContent
+                        valuationBlock
+                        if store.data.showPromoBanner {
+                            promoBox
                         }
-                        .offset(y: refreshState.isRefreshing ? 110 : 0)
-                        .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
+                        quickEntriesRow
+                        tileGrid
+                        adBanner
+                        categoryTabs
+                        categoryContent
                     }
-                    .padding(.top, 6)
-                    .padding(.bottom, 100)
+                    .offset(y: refreshState.isRefreshing ? 110 : 0)
+                    .animation(.easeOut(duration: 0.22), value: refreshState.isRefreshing)
                 }
-                .coordinateSpace(name: "homeScroll")
-                .background(Theme.bg)
-                .overlay(alignment: .top) {
-                    BitgetRefreshIndicator(
-                        progress: refreshState.indicatorProgress,
-                        isRefreshing: refreshState.isRefreshing
-                    )
-                    .padding(.top, 58)
-                }
-                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
-                    refreshState.handle(minY: minY) {
-                        store.refreshNow()
-                    }
-                }
-                .onAppear {
-                    if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
-                       feedTabs.contains(feed) {
-                        selectedFeed = feed
-                    }
-                    if UserDefaults.standard.bool(forKey: "homeScrollToFeed") {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                            withAnimation {
-                                proxy.scrollTo("feedSection", anchor: .top)
-                            }
-                        }
-                    }
-                    if homeSheet == nil, let sheet = UserDefaults.standard.string(forKey: "initialSheet") {
-                        if sheet == "search" {
-                            homeSheet = .search
-                        } else if sheet == "deposit" {
-                            homeSheet = .deposit
-                        }
-                    }
+                .padding(.top, 6)
+                .padding(.bottom, 100)
+            }
+            .coordinateSpace(name: "homeScroll")
+            .background(Theme.bg)
+            .overlay(alignment: .top) {
+                BitgetRefreshIndicator(
+                    progress: refreshState.indicatorProgress,
+                    isRefreshing: refreshState.isRefreshing
+                )
+                .padding(.top, 58)
+            }
+            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { minY in
+                refreshState.handle(minY: minY) {
+                    store.refreshNow()
                 }
             }
-            .offset(x: showProfile ? -72 : 0)
-            .animation(.easeInOut(duration: 0.32), value: showProfile)
-
-            if showProfile {
-                ProfileView(
-                    onBack: {
-                        withAnimation(.easeInOut(duration: 0.32)) {
-                            showProfile = false
-                        }
-                    },
-                    onNavigate: { tab, segment in
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            showProfile = false
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                            onNavigate(tab, segment)
+            .onAppear {
+                if let feed = UserDefaults.standard.string(forKey: "homeFeed"),
+                   feedTabs.contains(feed) {
+                    selectedFeed = feed
+                }
+                if UserDefaults.standard.bool(forKey: "homeScrollToFeed") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        withAnimation {
+                            proxy.scrollTo("feedSection", anchor: .top)
                         }
                     }
-                )
-                .environmentObject(store)
-                .transition(.move(edge: .trailing))
-                .zIndex(2)
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 30)
-                        .onEnded { value in
-                            if value.translation.width > 80 {
-                                withAnimation(.easeInOut(duration: 0.3)) {
-                                    showProfile = false
-                                }
-                            }
-                        }
-                )
+                }
+                if homeSheet == nil, let sheet = UserDefaults.standard.string(forKey: "initialSheet") {
+                    if sheet == "search" {
+                        homeSheet = .search
+                    } else if sheet == "deposit" {
+                        homeSheet = .deposit
+                    }
+                }
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .animation(.easeInOut(duration: 0.32), value: showProfile)
         .sheet(item: $homeSheet) { sheet in
             switch sheet {
             case .addWatchlist:
@@ -146,7 +110,7 @@ struct HomeView: View {
     private var topBar: some View {
         HStack(spacing: 10) {
             Button {
-                showProfile = true
+                onOpenProfile()
             } label: {
                 BitgetLogoMark(size: 26)
             }
@@ -313,7 +277,7 @@ struct HomeView: View {
         case "C2C买币":
             onNavigate(.trade, "闪兑")
         case "更多":
-            showProfile = true
+            onOpenProfile()
         default:
             break
         }
