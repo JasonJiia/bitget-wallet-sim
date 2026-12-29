@@ -35,10 +35,32 @@ enum ActiveSheet: String, Identifiable {
 
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var selection: AppTab = .home
-    @State private var tradeSegment = "合约"
+    @State private var selection: AppTab
+    @State private var tradeSegment: String
     @State private var activeSheet: ActiveSheet?
     @State private var showMascotMenu = false
+
+    /// Supports CI screenshot launches: `-initialTab market -tradeSegment 链上交易 -initialSheet console`.
+    init() {
+        let defaults = UserDefaults.standard
+        let tabArg = defaults.string(forKey: "initialTab") ?? "home"
+        let tab: AppTab
+        switch tabArg {
+        case "market": tab = .market
+        case "trade": tab = .trade
+        case "tradFi", "tradfi", "TradFi": tab = .tradFi
+        case "assets": tab = .assets
+        default: tab = .home
+        }
+        _selection = State(initialValue: tab)
+        _tradeSegment = State(initialValue: defaults.string(forKey: "tradeSegment") ?? "合约")
+        let sheetArg = defaults.string(forKey: "initialSheet") ?? ""
+        switch sheetArg {
+        case "console": _activeSheet = State(initialValue: .console)
+        case "dailyPicks": _activeSheet = State(initialValue: .dailyPicks)
+        default: _activeSheet = State(initialValue: nil)
+        }
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {

@@ -1,0 +1,110 @@
+name: Simulator screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'BitgetWalletSim/**'
+      - '.github/workflows/screenshots.yml'
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode + simulator devices
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | head -40
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project BitgetWalletSim.xcodeproj \
+            -scheme BitgetWalletSim \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DD" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Boot simulator and capture screenshots
+        run: |
+          set -euo pipefail
+          # Prefer iPhone 13 Pro (390x844pt @3x, same as the user's device); otherwise create one.
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import sys, json
+          data = json.load(sys.stdin)['devices']
+          found = ''
+          for runtime, devs in data.items():
+              for d in devs:
+                  if d.get('isAvailable') and d.get('name') == 'iPhone 13 Pro':
+                      found = d['udid']; break
+              if found: break
+          print(found)
+          ")
+          if [ -z "$UDID" ]; then
+            RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "
+          import sys, json
+          rts = json.load(sys.stdin)['runtimes']
+          ok = [r['identifier'] for r in rts if r.get('isAvailable') and 'iOS' in r.get('name','')]
+          print(ok[-1] if ok else '')
+          ")
+            echo "Creating iPhone 13 Pro simulator on runtime $RUNTIME"
+            UDID=$(xcrun simctl create "Review iPhone 13 Pro" "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro" "$RUNTIME" || true)
+          fi
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import sys, json
+          data = json.load(sys.stdin)['devices']
+          out = []
+          for runtime, devs in data.items():
+              out += [d['udid'] for d in devs if d.get('isAvailable') and 'iPhone' in d.get('name','')]
+          print(out[0] if out else '')
+          ")
+          fi
+          echo "Using simulator UDID=$UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP="$RUNNER_TEMP/DD/Build/Products/Debug-iphonesimulator/BitgetWalletSim.app"
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          capture() {
+            local name="$1"; shift
+            xcrun simctl launch --terminate-running-process "$UDID" com.jiia.bitgetwalletsim "$@" >/dev/null
+            sleep 4
+            xcrun simctl io "$UDID" screenshot "shots/${name}.png" >/dev/null
+            echo "captured ${name}"
+          }
+          capture home -initialTab home
+          capture market -initialTab market
+          capture trade -initialTab trade
+          capture tradfi -initialTab tradFi
+          capture assets -initialTab assets
+          capture trade_spot -initialTab trade -tradeSegment 现货
+          capture trade_chain -initialTab trade -tradeSegment 链上交易
+          capture trade_swap -initialTab trade -tradeSegment 闪兑
+          capture trade_follow -initialTab trade -tradeSegment 跟单
+          capture trade_robot -initialTab trade -tradeSegment 交易机器人
+          capture console -initialTab assets -initialSheet console
+          capture daily_picks -initialTab trade -initialSheet dailyPicks
+          ls -la shots
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshots
+          path: shots
+          if-no-files-found: error
